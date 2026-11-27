@@ -795,6 +795,8 @@
         .prog-row .pr-sel.s-done{background:#dcfce7;border-color:#86efac;color:#166534}
         .prog-row .pr-sel.s-doing{background:#fef3c7;border-color:#fde68a;color:#92400e}
         .kb-sels{display:grid;grid-template-columns:minmax(0,1fr) 68px;gap:6px}
+        .dnd-multi{position:fixed;top:-120px;left:-120px;padding:8px 16px;background:var(--acc);color:#fff;border-radius:10px;font-weight:700;font-size:.85rem;box-shadow:var(--sh-lg);white-space:nowrap}
+        .sel-dica{font-size:.74rem;opacity:.7}
     </style>
 </head>
 <body>
@@ -1910,6 +1912,7 @@ function etapaPatchCaches(eId, patch) {
     }
     const pg = progData.find(et => et.id === eId); if (pg) Object.assign(pg, patch);
     if (document.getElementById('tab-progresso')?.classList.contains('active') && progData.length) progAtualizar();
+    window.dispatchEvent(new CustomEvent('flowdesk:etapa-atualizada', { detail: { id: eId, ...patch } }));
     if (patch.status !== undefined) window.dispatchEvent(new CustomEvent('flowdesk:etapa-status', { detail: { id: eId, status: patch.status } }));
 }
 async function alternarConcluida(eId) {
@@ -1990,9 +1993,22 @@ function dndGaps() {
 }
 function dndPos(ev, el) { const r = el.getBoundingClientRect(); return (ev.clientY - r.top) < r.height / 2 ? 'before' : 'after'; }
 
+function dndImagemLote(ev, n) {
+    const el = document.createElement('div');
+    el.className = 'dnd-multi';
+    el.textContent = `${n} etapas`;
+    document.body.appendChild(el);
+    try { ev.dataTransfer.setDragImage(el, 24, 16); } catch (e) { }
+    setTimeout(() => el.remove(), 0);
+}
+
 function dndTarget(ev) {
     if (!dnd || !ev.target.closest) return null;
     const t = ev.target;
+    if (dnd.multi) {
+        const colLote = t.closest('[data-kb-status]');
+        return colLote ? { type: 'kbcol', el: colLote, status: colLote.dataset.kbStatus } : null;
+    }
     if (dnd.kind === 'etapa' || dnd.kind === 'sessao') {
         const gap = t.closest('[data-gap]');
         if (gap) return { type: 'gap', el: gap, before: gap.dataset.gap };
@@ -2041,9 +2057,15 @@ function dndInit() {
         ev.dataTransfer.effectAllowed = 'move';
         ev.dataTransfer.setData('text/plain', String(dnd.id));
         const host = src.closest('[data-etapa-id],[data-sessao-id]') || src;
+        if (dnd.kind === 'etapa' && projetosViewMode === 'board' && selE.size > 1 && selE.has(dnd.id)) dnd.multi = [...selE];
         const img = dnd.kind === 'sessao' ? (src.closest('.grp-h') || host) : host;
-        if (img !== src) { try { ev.dataTransfer.setDragImage(img, 24, 20); } catch (e) { } }
-        setTimeout(() => host.classList.add('dragging'), 0);
+        if (dnd.multi) dndImagemLote(ev, dnd.multi.length);
+        else if (img !== src) { try { ev.dataTransfer.setDragImage(img, 24, 20); } catch (e) { } }
+        const multi = dnd.multi;
+        setTimeout(() => {
+            if (multi) multi.forEach(id => document.querySelector(`#projetos-container [data-etapa-id="${id}"]`)?.classList.add('dragging'));
+            else host.classList.add('dragging');
+        }, 0);
         if (dnd.kind === 'proj' || dnd.kind === 'pasta') { const k = dnd.kind; setTimeout(() => dndTray(k), 0); }
         if ((dnd.kind === 'etapa' || dnd.kind === 'sessao') && projetosViewMode === 'list') setTimeout(dndGaps, 0);
     });
@@ -2071,6 +2093,7 @@ function dndDrop(d, t) {
         return;
     }
     if (d.kind === 'etapa') {
+        if (d.multi) return t.type === 'kbcol' ? aplicarStatusLote(t.status, d.multi, true) : undefined;
         if (t.type === 'gap') return moverEtapa(d.id, { topo: t.before });
         if (t.type === 'etapa') return moverEtapa(d.id, { beforeId: t.pos === 'before' ? t.id : null, afterId: t.pos === 'after' ? t.id : null, status: t.status });
         if (t.type === 'kbcol') return moverEtapa(d.id, { status: t.status, end: true });
@@ -2236,13 +2259,13 @@ function upDrop(ev) {
     const ov = () => document.getElementById('drop-ov');
     const modalAberto = () => !document.getElementById('modal-ov').classList.contains('hidden');
     const esconder = () => { depth = 0; ov()?.classList.add('hidden'); };
-    document.addEventListener('dragenter', ev => { if (!temArquivos(ev)) return; depth++; if (currentUser && !modalAberto()) ov()?.classList.remove('hidden'); });
+    document.addEventListener('dragenter', ev => { if (!temArquivos(ev)) return; depth++; if (currentUser && !modalAberto() && abaAtual !== 'chat') ov()?.classList.remove('hidden'); });
     document.addEventListener('dragleave', ev => { if (!temArquivos(ev)) return; depth = Math.max(0, depth - 1); if (!depth) esconder(); });
     document.addEventListener('dragover', ev => { if (temArquivos(ev)) ev.preventDefault(); });
     document.addEventListener('drop', ev => {
         if (!temArquivos(ev)) return;
         ev.preventDefault(); esconder();
-        if (!currentUser || modalAberto()) return;
+        if (!currentUser || modalAberto() || abaAtual === 'chat') return;
         const files = dtFiles(ev.dataTransfer); if (!files.length) return;
         abrirModalUpload(abaAtual === 'projetos' && selectedProjetoId != null ? `proj_${selectedProjetoId}` : null);
         upAdd(files);
@@ -2534,6 +2557,7 @@ function selBarHtml(p) {
     return `<div class="sel-bar" role="region" aria-label="Ações em lote">
         <span class="sel-n"><b>${selE.size}</b> ${selE.size === 1 ? 'etapa selecionada' : 'etapas selecionadas'}${ativs ? ` · ${ativs} ${ativs === 1 ? 'atividade' : 'atividades'}` : ''}</span>
         <span class="sel-sep"></span>
+        ${projetosViewMode === 'board' && selE.size > 1 ? '<span class="sel-dica">Arraste um cartão marcado para mover todos</span><span class="sel-sep"></span>' : ''}
         <span class="sel-l">Marcar como</span>
         ${STATUS.map(st => `<button type="button" class="btn btn-sm sel-st" onclick="aplicarStatusLote('${st}')">${icone[st]} ${st}</button>`).join('')}
         <span class="sel-sep"></span>
@@ -2541,10 +2565,10 @@ function selBarHtml(p) {
         <button type="button" class="btn btn-s btn-sm" onclick="selLimpar()">✕ Limpar</button>
     </div>`;
 }
-async function aplicarStatusLote(status) {
+async function aplicarStatusLote(status, idsOrigem, silencioso) {
     if (selLoteBusy || !STATUS.includes(status)) return;
-    const alvo = [...selE].map(findEtapa).filter(Boolean).filter(e => e.status !== status);
-    if (!alvo.length) { toast('As etapas selecionadas já estão com esse status.', 'warning'); return; }
+    const alvo = (idsOrigem || [...selE]).map(findEtapa).filter(Boolean).filter(e => e.status !== status);
+    if (!alvo.length) { if (!silencioso) toast('As etapas selecionadas já estão com esse status.', 'warning'); return; }
     if (FD_FEAT.cond && status !== 'Não iniciado') {
         const pend = alvo.filter(e => condPendentes(e.id).length);
         if (pend.length && !confirm(`${pend.length} etapa(s) têm condições pendentes:\n• ${pend.slice(0, 8).map(e => e.nome).join('\n• ')}${pend.length > 8 ? '\n…' : ''}\n\nMudar o status mesmo assim?`)) return;
@@ -2696,10 +2720,13 @@ function anxInit(pId, ids = []) {
 }
 async function anxCarregar() {
     const st = anxSt; if (!st) return;
+    st.arqs = null; st.erro = null;
+    anxPickerRender();
+    if (st.pId == null) { st.arqs = []; st.erro = 'não foi possível identificar o projeto desta etapa.'; anxPickerRender(); return; }
     const { data, error } = await sb.from('arquivos').select('id, nome, path, tamanho, visibilidade, criado_por')
         .eq('projeto_id', st.pId).order('created_at', { ascending: false });
     if (anxSt !== st) return;
-    if (error) { toast('Erro ao carregar os arquivos do projeto: ' + error.message, 'error'); st.arqs = []; return; }
+    if (error) { st.arqs = []; st.erro = error.message; anxPickerRender(); return; }
     st.arqs = (data || []).filter(anxVisivel);
     st.arqs.forEach(f => anxReg.set(f.id, f));
     anxChipsRender(); anxPickerRender();
@@ -2720,6 +2747,7 @@ function anxTogglePicker() {
 function anxPickerRender() {
     const el = document.getElementById('anx-picker'); if (!el || !anxSt || !anxSt.aberto) return;
     if (anxSt.arqs == null) { el.innerHTML = '<div class="row-empty">Carregando…</div>'; return; }
+    if (anxSt.erro) { el.innerHTML = `<div class="row-empty">⚠ Não consegui carregar os arquivos do projeto: ${escH(anxSt.erro)}<div style="margin-top:8px"><button type="button" class="btn btn-s btn-sm" onclick="anxCarregar()">Tentar de novo</button></div></div>`; return; }
     const livres = anxSt.arqs.filter(f => !anxSt.ids.includes(f.id));
     el.innerHTML = livres.length
         ? livres.map(f => `<div class="anx-item" role="button" tabindex="0" onclick="anxAdd(${f.id})" onkeydown="if(event.key==='Enter')anxAdd(${f.id})"><span>${fileIcon(f.nome)}</span><span class="n">${escH(f.nome)}</span><small class="muted">${fmtBytes(f.tamanho)}</small><b>＋</b></div>`).join('')
@@ -3303,13 +3331,13 @@ function abrirFlowProjeto(projetoId) {
 function fileIcon(nome) {
     const ext = (nome||'').split('.').pop().toLowerCase();
     const map = { pdf:'📄', doc:'📝', docx:'📝', xls:'📊', xlsx:'📊', ppt:'📋', pptx:'📋',
-        png:'🖼️', jpg:'🖼️', jpeg:'🖼️', gif:'🖼️', webp:'🖼️', svg:'🎨',
+        png:'🖼️', jpg:'🖼️', jpeg:'🖼️', jfif:'🖼️', bmp:'🖼️', avif:'🖼️', gif:'🖼️', webp:'🖼️', svg:'🎨',
         mp4:'🎬', mov:'🎬', avi:'🎬', mp3:'🎵', zip:'🗜️', rar:'🗜️', txt:'📃' };
     return map[ext] || '📁';
 }
 
 function isImage(nome) {
-    return /\.(png|jpg|jpeg|gif|webp|svg)$/i.test(nome||'');
+    return /\.(png|jpe?g|jfif|pjpeg|pjp|gif|webp|svg|bmp|avif)$/i.test(nome||'');
 }
 
 function isPdf(nome) {

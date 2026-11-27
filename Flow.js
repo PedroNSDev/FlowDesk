@@ -12,6 +12,8 @@
     let grupo = new Set(), espaco = false, modoMao = false;
     let alvoProjeto = null, colProj = false;
     let pn = { aberto: false, foco: null, aba: 'det', projAnx: null };
+    let pnSel = new Set(), arrP = null, snapBase = null, emAcao = null, restaurando = false, commitAgendado = false;
+    const pilha = { des: [], ref: [] };
     let dragAtivo = false, Rult = null, modoMarcar = false, descEdit = null;
     const recem = new Set(), arqCache = {}, carregandoArq = new Set();
 
@@ -84,8 +86,10 @@
             padding:8px 12px 8px 10px;box-shadow:0 1px 4px rgba(15,23,42,.12);cursor:grab;font:600 .84rem var(--font);color:var(--text);user-select:none}
         .fl-n.sel{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 28%,transparent),0 2px 8px rgba(15,23,42,.15)}
         .fl-n.gone{opacity:.55;border-style:dashed}
-        .fl-n.fl-n-n{background:#fef9c3;border-color:#fde047;border-left-color:var(--c)}
-        .fl-n.fl-n-n .fl-t{white-space:pre-wrap;font-weight:500}
+        .fl-n.fl-n-n{background:color-mix(in srgb,var(--c) 15%,#fff);border-color:color-mix(in srgb,var(--c) 40%,#fff);border-left-color:var(--c);min-width:120px}
+        .fl-n.fl-n-n .fl-t{white-space:pre-wrap;font-weight:500;overflow-wrap:anywhere;line-height:1.4}
+        .fl-n.fl-n-n .fl-t b{font-weight:700}
+        .fl-n.fl-n-n .fl-t:empty::before{content:'Escreva sua anotação…';color:#94a3b8;font-weight:500}
         .fl-n.fl-n-b{background:color-mix(in srgb,var(--c) 7%,transparent);border:2px dashed var(--c);border-radius:16px;padding:0;box-shadow:none}
         .fl-n.fl-n-b.sel{border-style:solid}
         .fl-row{display:flex;align-items:flex-start;gap:7px}
@@ -166,6 +170,31 @@
         .fl-ds:empty::before{content:'Breve descrição…';color:#94a3b8}
         .fl-view.marcando .fl-n-e{cursor:pointer}
         .fl-view.marcando .fl-n-e:not(.sel) .fl-d{box-shadow:0 0 0 2px rgba(15,23,42,.35)}
+        .fl-panel .fp-row{position:relative}
+        .fl-panel .fp-row.on{background:#eef2ff;border-color:#c7d2fe}
+        .fl-panel .fp-ck,.fl-panel .fp-all{flex:none;margin:2px 0 0;width:14px;height:14px;accent-color:var(--acc);cursor:pointer}
+        .fl-panel .fp-grip{flex:none;cursor:grab;color:#94a3b8;font-size:.8rem;letter-spacing:-2px;margin-top:1px;user-select:none}
+        .fl-panel .fp-c{flex:1;min-width:0}
+        .fl-panel .fp-ds{font:500 .7rem var(--font);color:var(--muted);cursor:text;overflow-wrap:anywhere;margin-top:1px}
+        .fl-panel .fp-ds:empty{display:none}
+        .fl-panel .fp-row:hover .fp-ds:empty{display:block;min-height:14px}
+        .fl-panel .fp-row:hover .fp-ds:empty::before{content:'＋ descrição';color:#94a3b8}
+        .fl-panel .fp-ds[contenteditable=true]{outline:2px solid var(--acc);border-radius:4px;background:#fff;color:var(--text);padding:1px 4px;user-select:text;display:block}
+        .fl-panel .fp-ds.fp-big{display:block;font-size:.8rem;min-height:18px;margin:2px 0 8px}
+        .fl-panel .fp-ds.fp-big:empty::before{content:'＋ Adicionar descrição';color:#94a3b8}
+        .fl-panel .fp-all-l{display:flex;align-items:center;gap:8px;cursor:pointer}
+        .fl-panel .fp-back{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:3px 12px;margin-bottom:10px;font:600 .76rem var(--font);color:var(--acc);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .fl-panel .fp-back:hover{background:var(--acc-lt)}
+        .fl-panel .fp-bulk{position:sticky;top:-12px;z-index:6;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #c7d2fe;border-radius:999px;padding:4px 8px 4px 12px;margin:0 0 10px;box-shadow:0 4px 14px rgba(15,23,42,.12);font:600 .75rem var(--font)}
+        .fl-panel .fp-bulk span{color:var(--muted);margin-right:auto;white-space:nowrap}
+        .fl-panel .fp-bulk button{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:4px 8px;font:inherit;cursor:pointer;color:var(--text)}
+        .fl-panel .fp-bulk button:hover{background:var(--acc-lt)}
+        .fl-panel .fp-bulk button i{width:12px;height:12px;border-radius:50%;display:inline-block}
+        .fl-panel .fp-bulk button.x{border:none;color:var(--muted)}
+        .fl-panel .fp-arr{opacity:.45}
+        .fl-panel .fp-drop-b{box-shadow:0 -3px 0 var(--acc)}
+        .fl-panel .fp-drop-a{box-shadow:0 3px 0 var(--acc)}
+        .fl-panel .fp-drop-in{background:var(--acc-lt);outline:2px dashed var(--acc)}
         .fl-add{position:absolute;right:10px;top:9px;border:1px solid var(--c);background:var(--surface);color:var(--c);border-radius:20px;padding:1px 9px;font:700 .68rem var(--font);cursor:pointer}
         .fl-add:hover{background:var(--c);color:#fff}
         .fl-hd .fl-row{padding-right:74px}
@@ -233,10 +262,50 @@
         view.addEventListener('dragover', ev => { if (!D() || !temArquivo(ev)) return; ev.preventDefault(); ev.dataTransfer.dropEffect = 'copy'; marcaAlvo(ev.target.closest('.fl-n')); });
         view.addEventListener('dragleave', ev => { if (!ev.relatedTarget || !view.contains(ev.relatedTarget)) marcaAlvo(null); });
         view.addEventListener('drop', ev => { if (!D() || !temArquivo(ev)) return; ev.preventDefault(); marcaAlvo(null); soltarArquivo(ev); });
-        $('fl-panel').addEventListener('dragstart', ev => {
+        const pan = $('fl-panel');
+        pan.addEventListener('dragstart', ev => {
             const r = ev.target.closest('[data-arq]'); if (!r) return;
             ev.dataTransfer.setData('text/fd-arquivo', r.dataset.arq); ev.dataTransfer.effectAllowed = 'copy';
         });
+        pan.addEventListener('change', ev => {
+            const ck = ev.target.closest('.fp-ck'), all = ev.target.closest('.fp-all');
+            if (ck) marcaP([+ck.dataset.eid], ck.checked); else if (all) marcaP(all.dataset.ids.split(',').map(Number), all.checked);
+        });
+        pan.addEventListener('click', ev => {
+            const t = ev.target, d = t.closest('.fp-ds');
+            if (d) { if (d.contentEditable !== 'true') editarDescPainel(d); return; }
+            if (t.closest('.fp-ck, .fp-grip, .fp-st, .fp-all, select, input')) return;
+            const v = t.closest('.fp-back'); if (v) { const [k, id] = v.dataset.voltar.split(':'); return foco(k, +id); }
+            const b = t.closest('[data-pst]'); if (b) return statusPainel(b.dataset.pst);
+            if (t.closest('[data-pclear]')) { pnSel.clear(); return desenhaPainel(); }
+            const re = t.closest('.fp-e'); if (re) return foco('e', +re.dataset.eid);
+            const ra = t.closest('.fp-atv'); if (ra) return foco('s', +ra.dataset.sid);
+        });
+        pan.addEventListener('dragstart', ev => {
+            const g = ev.target.closest('.fp-grip'); if (!g) return;
+            const row = g.closest('.fp-e'), id = +row.dataset.eid;
+            const ids = pnSel.has(id) && pnSel.size > 1 ? [...pan.querySelectorAll('.fp-e')].map(r => +r.dataset.eid).filter(i => pnSel.has(i)) : [id];
+            ev.dataTransfer.setData('text/fd-etapas', JSON.stringify(ids)); ev.dataTransfer.effectAllowed = 'move';
+            try { ev.dataTransfer.setDragImage(row, 12, 12); } catch (e) { }
+            arrP = ids; ids.forEach(i => pan.querySelector(`.fp-e[data-eid="${i}"]`)?.classList.add('fp-arr'));
+        });
+        pan.addEventListener('dragend', () => { arrP = null; limpaDrop(); pan.querySelectorAll('.fp-arr').forEach(r => r.classList.remove('fp-arr')); });
+        pan.addEventListener('dragover', ev => {
+            if (!arrP) return;
+            const d = alvoDrop(ev); if (!d) return limpaDrop();
+            ev.preventDefault(); ev.dataTransfer.dropEffect = 'move'; marcaDrop(d);
+        });
+        pan.addEventListener('dragleave', ev => { if (!ev.relatedTarget || !pan.contains(ev.relatedTarget)) limpaDrop(); });
+        pan.addEventListener('drop', async ev => {
+            if (!arrP) return;
+            const d = alvoDrop(ev); limpaDrop(); if (!d) return;
+            ev.preventDefault();
+            const ids = arrP; arrP = null;
+            await comAcao('mover etapas', async () => { await moverParaDestino(ids, d); ajustaNos(ids); });
+            salvar(); refreshProjetos(); atualizar();
+        });
+        view.addEventListener('dragover', ev => { if (!D() || !arrP) return; ev.preventDefault(); ev.dataTransfer.dropEffect = 'move'; marcaAlvo(ev.target.closest('.fl-n-s')); });
+        view.addEventListener('drop', ev => { if (!D() || !arrP) return; ev.preventDefault(); marcaAlvo(null); const ids = arrP; arrP = null; soltarEtapasPainel(ev, ids); });
     }
 
     const dedicado = () => !!(atual && atual.projeto_id);
@@ -318,13 +387,59 @@
         $('fl-del').title = ded ? 'Exclui o item selecionado do projeto (pede confirmação)' : 'Remove do mapa (não apaga nada do projeto)';
         render(); applyView(); desenhaPainel();
         if (primeira) ajustar();
+        baseSnap();
         carregarArqsMapa();
     }
     async function trocar(id) { if (saveT) await flush(); await carregar(+id); }
     async function recarregar() { if (saveT) await flush(); await abrir(); }
 
     function setStatus(t) { const el = $('fl-st'); if (el) el.textContent = t; }
-    function salvar() { if (!atual) return; setStatus('Salvando…'); clearTimeout(saveT); saveT = setTimeout(flush, 700); }
+    function salvar() {
+        if (!atual) return;
+        setStatus('Salvando…'); clearTimeout(saveT); saveT = setTimeout(flush, 700);
+        if (!commitAgendado) { commitAgendado = true; Promise.resolve().then(commitSnap); }
+    }
+    const snapJson = () => JSON.stringify({
+        nodes: D().nodes.map(n => { if (n.pai) { const { x, y, w, ...r } = n; return r; } if (n.t === 's') { const { h, ...r } = n; return r; } return n; }),
+        edges: D().edges
+    });
+    function baseSnap() { snapBase = D() ? snapJson() : null; pilha.des.length = 0; pilha.ref.length = 0; }
+    function empilha(e) { pilha.des.push(e); if (pilha.des.length > 100) pilha.des.shift(); pilha.ref.length = 0; }
+    function commitSnap() {
+        commitAgendado = false;
+        if (!D() || restaurando || emAcao) return;
+        const agora = snapJson(); if (agora === snapBase) return;
+        empilha({ rotulo: 'alteração no mapa', mapa: { antes: snapBase, depois: agora } }); snapBase = agora;
+    }
+    async function comAcao(rotulo, fn) {
+        if (emAcao) return fn(emAcao);
+        const antes = snapBase !== null ? snapBase : (D() ? snapJson() : null), reg = [];
+        emAcao = reg;
+        try { await fn(reg); } finally { emAcao = null; }
+        if (D()) atualizar();
+        const depois = D() ? snapJson() : null, e = { rotulo };
+        if (reg.length) e.real = reg;
+        if (antes !== null && depois !== null && antes !== depois) e.mapa = { antes, depois };
+        if (e.real || e.mapa) empilha(e);
+        snapBase = depois;
+    }
+    async function aplicaAcao(e, modo) {
+        restaurando = true;
+        try {
+            const real = e.real || [];
+            for (const r of (modo === 'desfazer' ? real.slice().reverse() : real)) await r[modo]();
+            if (e.mapa && D()) { const alvo = JSON.parse(modo === 'desfazer' ? e.mapa.antes : e.mapa.depois); D().nodes = alvo.nodes; D().edges = alvo.edges; }
+        } finally { restaurando = false; }
+        if (D()) { setSelIds([]); atualizar(); snapBase = snapJson(); salvar(); }
+    }
+    async function desfazer() {
+        const e = pilha.des.pop(); if (!e) return toast('Nada para desfazer.', 'warning');
+        await aplicaAcao(e, 'desfazer'); pilha.ref.push(e); toast(`Desfeito: ${e.rotulo}.`);
+    }
+    async function refazer() {
+        const e = pilha.ref.pop(); if (!e) return toast('Nada para refazer.', 'warning');
+        await aplicaAcao(e, 'refazer'); pilha.des.push(e); toast(`Refeito: ${e.rotulo}.`);
+    }
     async function flush() {
         clearTimeout(saveT); saveT = null;
         if (!atual) return;
@@ -373,6 +488,10 @@
     const temDesc = (k, R) => k.t === 'e' && (descEdit === k.id || !!descDe(k, R));
     const kidH = (k, R) => KH + (temDesc(k, R) ? DESC : 0) + (anexosDe(k, R || Rult || refs()).length ? ANX : 0);
     const descHtml = (n, R) => { const d = temDesc(n, R) ? descDe(n, R) : null; return d === null ? '' : `<div class="fl-ds" title="${escH(d)}">${escH(d)}</div>`; };
+    const notaHtml = t => {
+        const l = String(t || '').split('\n');
+        return l.length > 1 ? `<b>${escH(l[0])}</b>\n${escH(l.slice(1).join('\n'))}` : escH(t || '');
+    };
     function chipsNo(n, R) {
         const l = anexosDe(n, R); if (!l.length) return '';
         return `<div class="fl-ax">${l.slice(0, 2).map(f => `<button type="button" class="fl-chip" data-act="open" data-arq="${f.id}" title="${escH(f.nome)}"><span>${fileIcon(f.nome)}</span><span class="n">${escH(f.nome)}</span></button>`).join('')}${l.length > 2 ? `<button type="button" class="fl-chip" data-act="clip" title="Ver todos os anexos">+${l.length - 2}</button>` : ''}</div>`;
@@ -382,7 +501,7 @@
         const kid = n.t === 'e' && n.pai;
         const fonte = R.DI && R.DI.fonte.has(n.id);
         const cls = `fl-n fl-n-${n.t}${kid ? ' fl-kid' : ''}${n.t === 's' && n.fechada ? ' fechada' : ''}${fonte ? ' fl-cond' + (nodeOk(n) ? ' ok' : '') : ''}${eSel ? ' sel' : ''}${i.gone ? ' gone' : ''}`;
-        const altura = n.t === 'b' || n.t === 's' ? `height:${n.h}px;` : kid ? `height:${kidH(n, R)}px;` : (n.t === 'a' || n.t === 'n') && n.h ? `height:${n.h}px;${n.t === 'a' ? 'display:flex;flex-direction:column;' : 'overflow:hidden;'}` : '';
+        const altura = n.t === 'b' || n.t === 's' ? `height:${n.h}px;` : kid ? `height:${kidH(n, R)}px;` : n.t === 'a' && n.h ? `height:${n.h}px;display:flex;flex-direction:column;` : n.t === 'n' && n.h ? `min-height:${n.h}px;` : '';
         const st = `left:${n.x}px;top:${n.y}px;width:${n.w}px;${altura}--c:${n.t === 'e' ? (ST_COR[i.st] || ST_COR['Não iniciado']) : COR[n.c || 0]}`;
         if (n.t === 'b') {
             const pj = n.proj && R.P.get(n.proj);
@@ -397,7 +516,7 @@
             return `<div class="${cls}" data-id="${n.id}" style="${st}"><div class="fl-hd"><div class="fl-row"><button type="button" class="fl-tg" data-act="toggle" title="${fechada ? 'Expandir' : 'Recolher'}">${fechada ? '▸' : '▾'}</button>${ic}<span class="fl-t" title="${escH(i.txt)}">${escH(i.txt)}</span></div>${sub}<button class="fl-add" data-act="addkid" title="Adicionar etapa a esta atividade">＋ Etapa</button></div>${!nk && !fechada ? `<div class="fl-slot" style="top:${SH}px">Solte etapas aqui</div>` : ''}${alca}${porta}${selos(n, R)}</div>`;
         }
         const thumb = i.thumb ? `<img class="fl-th" src="${escH(i.thumb)}" alt="" draggable="false" ${n.h ? 'style="height:auto;flex:1;min-height:40px" ' : ''}onerror="this.style.display='none'">` : '';
-        return `<div class="${cls}" data-id="${n.id}" style="${st}"><div class="fl-row">${ic}<span class="fl-t" title="${escH(i.txt)}">${escH(i.txt)}</span></div>${i.sub ? `<div class="fl-s">${escH(i.sub)}</div>` : ''}${descHtml(n, R)}${thumb}${chipsNo(n, R)}${alca}${porta}${selos(n, R)}</div>`;
+        return `<div class="${cls}" data-id="${n.id}" style="${st}"><div class="fl-row">${ic}<span class="fl-t" title="${n.t === 'n' ? 'Clique para editar · Enter = nova linha · Ctrl+Enter salva · Esc cancela' : escH(i.txt)}">${n.t === 'n' ? notaHtml(i.txt) : escH(i.txt)}</span></div>${i.sub ? `<div class="fl-s">${escH(i.sub)}</div>` : ''}${descHtml(n, R)}${thumb}${chipsNo(n, R)}${alca}${porta}${selos(n, R)}</div>`;
     }
     function selos(n, R) {
         if (!R.DI) return '';
@@ -432,7 +551,8 @@
         if (!sel || sel.k !== 'm') grupo = new Set();
         if (!idsSel().length) modoMarcar = false;
         view.querySelectorAll('.fl-n').forEach(el => el.classList.toggle('sel', !!sel && ((sel.k === 'n' && sel.id === el.dataset.id) || (sel.k === 'm' && grupo.has(el.dataset.id)))));
-        const n = selNode(); if (n && n.ref && n.t !== 'a') pn.foco = { k: n.t, id: n.ref };
+        const n = selNode();
+        if (n && n.ref && n.t !== 'a') { if (!pn.foco || pn.foco.k !== n.t || pn.foco.id !== n.ref) pnSel.clear(); pn.foco = { k: n.t, id: n.ref }; }
         drawEdges(); updToolbar(); if (pn.aberto) desenhaPainel();
     }
     function updToolbar() {
@@ -491,21 +611,31 @@
         const e = D().edges.find(x => x.id === sel.id), a = e && nodeById(e.a), b = e && nodeById(e.b); if (!a || !b) return;
         if (!condTipo(a) || !condTipo(b)) return toast('Dependência só existe entre atividades e etapas.', 'warning');
         const ligada = isDep(e, a, b);
-        if (comRef(a) && comRef(b)) {
-            if (!FD_FEAT.cond) return toast('Rode o SQL migracao_flow_condicoes.sql no Supabase para usar condições.', 'warning');
-            if (!ligada) {
-                const motivo = condInvalida(a, b); if (motivo) return toast(motivo, 'warning');
-                const r = await sb.from('condicoes').insert({ workspace_id: currentWorkspace.id, alvo_tipo: condTipo(b), alvo_id: b.ref, cond_tipo: condTipo(a), cond_id: a.ref, criado_por: currentUser.id })
-                    .select('id, alvo_tipo, alvo_id, cond_tipo, cond_id').single();
-                if (r.error) return toast('Erro: ' + r.error.message, 'error');
-                todasCond().push(r.data);
-            } else {
-                const c = condReal(a, b), r = await sb.from('condicoes').delete().eq('id', c.id);
-                if (r.error) return toast('Erro: ' + r.error.message, 'error');
-                todasCond().splice(todasCond().indexOf(c), 1);
-            }
-            refreshProjetos();
-        } else e.dep = !ligada;
+        await comAcao('dependência', async () => {
+            if (comRef(a) && comRef(b)) {
+                if (!FD_FEAT.cond) return toast('Rode o SQL migracao_flow_condicoes.sql no Supabase para usar condições.', 'warning');
+                const campos = { workspace_id: currentWorkspace.id, alvo_tipo: condTipo(b), alvo_id: b.ref, cond_tipo: condTipo(a), cond_id: a.ref, criado_por: currentUser.id };
+                const criar = async () => {
+                    const r = await sb.from('condicoes').insert(campos).select('id, alvo_tipo, alvo_id, cond_tipo, cond_id').single();
+                    if (r.error) { toast('Erro: ' + r.error.message, 'error'); return null; }
+                    todasCond().push(r.data); return r.data;
+                };
+                const apagar = async row => {
+                    const r = await sb.from('condicoes').delete().eq('id', row.id);
+                    if (r.error) { toast('Erro: ' + r.error.message, 'error'); return false; }
+                    const i = todasCond().findIndex(x => x.id === row.id); if (i >= 0) todasCond().splice(i, 1); return true;
+                };
+                if (!ligada) {
+                    const motivo = condInvalida(a, b); if (motivo) return toast(motivo, 'warning');
+                    let row = await criar(); if (!row) return;
+                    if (emAcao) emAcao.push({ desfazer: async () => { await apagar(row); refreshProjetos(); }, refazer: async () => { row = (await criar()) || row; refreshProjetos(); } });
+                } else {
+                    let row = condReal(a, b); if (!(await apagar(row))) return;
+                    if (emAcao) emAcao.push({ desfazer: async () => { row = (await criar()) || row; refreshProjetos(); }, refazer: async () => { await apagar(row); refreshProjetos(); } });
+                }
+                refreshProjetos();
+            } else e.dep = !ligada;
+        });
         salvar(); render(); if (pn.aberto) desenhaPainel();
     }
 
@@ -514,7 +644,7 @@
     const topos = () => D().nodes.filter(ehTopo);
     function caixa(n) {
         const el = elOf(n.id);
-        return { x: n.x, y: n.y, w: n.w, h: n.t === 's' || n.t === 'b' || ((n.t === 'a' || n.t === 'n') && n.h) ? (n.h || 60) : Math.max(40, el ? el.offsetHeight : 44) };
+        return { x: n.x, y: n.y, w: n.w, h: n.t === 's' || n.t === 'b' || (n.t === 'a' && n.h) ? (n.h || 60) : Math.max(40, el ? el.offsetHeight : 44) };
     }
     const sobrepoe = (a, b) => a.x < b.x + b.w + GAPC && a.x + a.w + GAPC > b.x && a.y < b.y + b.h + GAPC && a.y + a.h + GAPC > b.y;
     function simular(membros, obst) {
@@ -590,7 +720,7 @@
         ln.style.left = (al.a.x + 12) + 'px'; ln.style.width = (al.a.w - 24) + 'px';
         ln.style.top = (yy - GAP / 2 - 2) + 'px';
     }
-    function rectOf(n) { const el = elOf(n.id); return { x: n.x, y: n.y, w: n.w, h: (n.t === 'b' || n.t === 's' || n.t === 'a' || n.t === 'n') && n.h ? n.h : (el ? el.offsetHeight : 44) }; }
+    function rectOf(n) { const el = elOf(n.id); return { x: n.x, y: n.y, w: n.w, h: (n.t === 'b' || n.t === 's' || n.t === 'a') && n.h ? n.h : (el ? el.offsetHeight : 44) }; }
     function bez(x1, y1, x2, y2, h) {
         const d = Math.max(40, (h ? Math.abs(x2 - x1) : Math.abs(y2 - y1)) / 2), s = (h ? Math.sign(x2 - x1) : Math.sign(y2 - y1)) || 1;
         return h ? `M${x1},${y1} C${x1 + d * s},${y1} ${x2 - d * s},${y2} ${x2},${y2}` : `M${x1},${y1} C${x1},${y1 + d * s} ${x2},${y2 - d * s} ${x2},${y2}`;
@@ -623,12 +753,13 @@
     const noMapa = (k, id) => !!D() && D().nodes.some(n => n.t === k && n.ref === id);
     const btnP = (rot, fn, cls) => `<button class="btn ${cls || 'btn-s'} btn-sm" onclick="${fn}">${rot}</button>`;
     const barraP = (done, total) => { const pct = total ? Math.round(done * 100 / total) : 0; return `<div class="fp-bar"><i style="width:${pct}%"></i></div><small class="muted">${pct}% · ${done}/${total} etapas</small>`; };
-    const linhaS = s => { const et = s.etapas || []; return `<div class="fp-row" onclick="Flow.foco('s',${s.id})"><span>🗂</span><span class="n">${escH(s.nome)}</span><small class="muted">${et.filter(e => e.status === 'Concluído').length}/${et.length}</small></div>`; };
+    const linhaS = s => { const et = s.etapas || []; return `<div class="fp-row fp-atv" data-sid="${s.id}"><span>🗂</span><span class="n">${escH(s.nome)}</span><small class="muted">${et.filter(e => e.status === 'Concluído').length}/${et.length}</small></div>`; };
     const ST_IDX = { 'Não iniciado': 0, 'Em andamento': 1, 'Concluído': 2 };
     const linhaE = e => {
-        const i = ST_IDX[e.status] ?? 0;
-        return `<div class="fp-row" onclick="Flow.foco('e',${e.id})"><span class="fp-st s${i}" title="${escH(e.status)} (clique para mudar)" onclick="event.stopPropagation()">${['', '▶', '✓'][i]}<select aria-label="Status" onchange="Flow.status(${e.id},this.value)">${STATUS.map(x => `<option ${e.status === x ? 'selected' : ''}>${x}</option>`).join('')}</select></span><span class="n">${escH(e.nome)}</span></div>`;
+        const i = ST_IDX[e.status] ?? 0, on = pnSel.has(e.id);
+        return `<div class="fp-row fp-e${on ? ' on' : ''}" data-eid="${e.id}"><input type="checkbox" class="fp-ck" data-eid="${e.id}" aria-label="Selecionar etapa" ${on ? 'checked' : ''}><span class="fp-grip" draggable="true" title="Arraste para mover">⋮⋮</span><span class="fp-st s${i}" title="${escH(e.status)} (clique para mudar)">${['', '▶', '✓'][i]}<select aria-label="Status" onchange="Flow.status(${e.id},this.value)">${STATUS.map(x => `<option ${e.status === x ? 'selected' : ''}>${x}</option>`).join('')}</select></span><div class="fp-c"><span class="n">${escH(e.nome)}</span><div class="fp-ds" data-eid="${e.id}" title="Clique para editar a descrição">${escH(e.descricao || '')}</div></div></div>`;
     };
+    const secE = (t, lista, solta) => (lista.length ? `<div class="fp-sec"${solta ? ' data-solta="1"' : ''}><label class="fp-all-l"><input type="checkbox" class="fp-all" data-ids="${lista.map(e => e.id).join(',')}"> ${t}</label></div>${lista.map(linhaE).join('')}` : '');
     const sec = (t, h) => (h ? `<div class="fp-sec">${t}</div>${h}` : '');
     function painelDetalhes() {
         const R = refs(), f = pn.foco, ed = !!currentUserCanEdit;
@@ -639,7 +770,7 @@
             const et = todasEtapas(p);
             return `<div class="fp-t">📁 ${escH(p.nome)}</div>${p.descricao ? `<div class="fp-d">${escH(p.descricao)}</div>` : ''}${barraP(et.filter(e => e.status === 'Concluído').length, et.length)}
                 <div class="fp-acts">${ed ? btnP('✏️ Editar', `editarProjeto(${p.id})`) + btnP('+ Atividade', `abrirModalSessao(${p.id})`) + btnP('+ Etapa', `abrirModalEtapa(${p.id},null)`) : ''}${mapa('p', p.id)}${btnP('↗ Projetos', `Flow.abrirNoProjetos('p',${p.id})`)}</div>
-                ${sec('Atividades', (p.sessoes || []).slice().sort(ordCmp).map(linhaS).join(''))}${sec('Etapas avulsas', (p.soltas || []).slice().sort(ordCmp).map(linhaE).join(''))}`;
+                ${sec('Atividades', (p.sessoes || []).slice().sort(ordCmp).map(linhaS).join(''))}${secE('Etapas avulsas', (p.soltas || []).slice().sort(ordCmp), true)}`;
         }
         if (f.k === 's') {
             const o = R.S.get(f.id); if (!o) return '<div class="fp-vazio">Atividade não encontrada (foi excluída?).</div>';
@@ -647,12 +778,12 @@
             return `<div class="fp-crumb"><a onclick="Flow.foco('p',${p.id})">📁 ${escH(p.nome)}</a></div><div class="fp-t">🗂 ${escH(s.nome)}</div>${s.descricao ? `<div class="fp-d">${escH(s.descricao)}</div>` : ''}${barraP(et.filter(e => e.status === 'Concluído').length, et.length)}
                 <div class="fp-kv"><b>Colaboradores</b><span>${cols.length ? escH(cols.join(', ')) : '—'}</span></div>
                 <div class="fp-acts">${ed ? btnP('✏️ Editar', `editarSessao(${s.id},${p.id})`) + btnP('+ Etapa', `abrirModalEtapa(${p.id},${s.id})`) : ''}${mapa('s', s.id)}${btnP('↗ Projetos', `Flow.abrirNoProjetos('s',${s.id})`)}</div>
-                ${sec('Anexos', typeof anxChips === 'function' ? anxChips(s, 8, 's') : '')}${sec('Condições', typeof condChips === 'function' ? condChips('sessao', s, 8) : '')}${sec('Etapas', et.slice().sort(ordCmp).map(linhaE).join(''))}`;
+                ${sec('Anexos', typeof anxChips === 'function' ? anxChips(s, 8, 's') : '')}${sec('Condições', typeof condChips === 'function' ? condChips('sessao', s, 8) : '')}${secE('Etapas', et.slice().sort(ordCmp), false)}`;
         }
         const o = R.E.get(f.id); if (!o) return '<div class="fp-vazio">Etapa não encontrada (foi excluída?).</div>';
         const { e, s, p } = o, resp = nomesDe(typeof etapaRespIds === 'function' ? etapaRespIds(e) : []);
         const prazo = e.prazo ? `<span class="badge ${prazoClass(e.prazo, e.status)}">${prazoLabel(e.prazo, e.status)}</span>` : '—';
-        return `<div class="fp-crumb"><a onclick="Flow.foco('p',${p.id})">📁 ${escH(p.nome)}</a>${s ? ` › <a onclick="Flow.foco('s',${s.id})">🗂 ${escH(s.nome)}</a>` : ''}</div><div class="fp-t">${escH(e.nome)}</div>${e.descricao ? `<div class="fp-d">${escH(e.descricao)}</div>` : ''}
+        return `<div class="fp-crumb"><a onclick="Flow.foco('p',${p.id})">📁 ${escH(p.nome)}</a>${s ? ` › <a onclick="Flow.foco('s',${s.id})">🗂 ${escH(s.nome)}</a>` : ''}</div><div class="fp-t">${escH(e.nome)}</div><div class="fp-ds fp-big" data-eid="${e.id}" title="Clique para editar a descrição">${escH(e.descricao || '')}</div>
             <div class="fp-kv"><b>Status</b><select class="mini st" onchange="Flow.status(${e.id},this.value)">${STATUS.map(x => `<option ${e.status === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
                 <b>Prazo</b><span>${prazo}</span><b>Prioridade</b><span>${e.prioridade ?? 0}</span><b>Responsáveis</b><span>${resp.length ? escH(resp.join(', ')) : '—'}</span></div>
             <div class="fp-acts">${ed ? btnP('✏️ Editar', `editarEtapa(${e.id})`) : ''}${mapa('e', e.id)}${btnP('↗ Projetos', `Flow.abrirNoProjetos('e',${e.id})`)}</div>
@@ -714,7 +845,7 @@
     }
     function painelHtml() {
         const tab = (k, rot) => `<button class="${pn.aba === k ? 'on' : ''}" onclick="Flow.aba('${k}')">${rot}</button>`;
-        return `<div class="fp-tabs">${tab('det', 'Detalhes')}${tab('anx', '📎 Anexos')}</div>${pn.aba === 'anx' ? painelAnexos() : painelDetalhes()}`;
+        return `<div class="fp-tabs">${tab('det', 'Detalhes')}${tab('anx', '📎 Anexos')}</div>${pn.aba === 'anx' ? painelAnexos() : botaoVoltar() + barraSel() + painelDetalhes()}`;
     }
     function aba(k) { pn.aba = k; desenhaPainel(); }
     function projAnx(id) { pn.projAnx = id; desenhaPainel(); }
@@ -779,12 +910,21 @@
         const el = $('fl-panel'); if (!el) return;
         const on = pn.aberto && !!D();
         el.classList.toggle('hidden', !on);
-        if (on) el.innerHTML = painelHtml();
+        if (!on) return;
+        pnSel.forEach(id => { if (!findEtapa(id)) pnSel.delete(id); });
+        const topo = el.scrollTop;
+        el.innerHTML = painelHtml(); el.scrollTop = topo;
+        el.querySelectorAll('.fp-all').forEach(c => {
+            const ids = c.dataset.ids.split(',').map(Number), n = ids.filter(i => pnSel.has(i)).length;
+            c.checked = n > 0 && n === ids.length; c.indeterminate = n > 0 && n < ids.length;
+        });
     }
-    function atualizar() {
+    function atualizar(externo) {
         if (!D()) return;
+        const pend = commitAgendado;
         if (dedicado()) { const p = (wsProjetos || []).find(x => x.id === atual.projeto_id); if (p && sincProjeto(D(), p)) salvar(); }
         render(); desenhaPainel();
+        if (externo && !emAcao && !restaurando && !pend) snapBase = snapJson();
     }
     function limparRaizes(d) {
         const R = refs(), byId = new Map(d.nodes.map(n => [n.id, n])), tocados = new Set();
@@ -868,7 +1008,7 @@
             const irmaos = kids(alvo.a).filter(k => k.id !== n.id && k.ref);
             o = alvo.idx < irmaos.length ? { beforeId: irmaos[alvo.idx].ref } : { sessaoId: alvo.a.ref };
         } else if (ctx.s) o = { topo: 'end' };
-        if (o) await moverEtapa(n.ref, o);
+        if (o) await comAcao('mover etapa', () => moverEtapaReg(n.ref, o));
         salvar(); atualizar();
     }
     function painel() {
@@ -877,11 +1017,12 @@
         desenhaPainel(); updToolbar();
     }
     function foco(k, id) {
+        if (!pn.foco || pn.foco.k !== k || pn.foco.id !== id) pnSel.clear();
         const n = D()?.nodes.find(x => x.t === k && x.ref === id);
         sel = n ? { k: 'n', id: n.id } : null; markSel();
         pn.aberto = true; pn.foco = { k, id }; desenhaPainel(); updToolbar();
     }
-    async function status(id, v) { await updateEtapaStatus(id, v); atualizar(); }
+    async function status(id, v) { await comAcao('status da etapa', () => statusReais([id], v)); refreshProjetos(); atualizar(); }
     function addAoMapa(k, id) { if (k === 'p' && dedicado()) return; novo(k, { ref: id }); desenhaPainel(); }
     function abrirNoProjetos(k, id) {
         const R = refs();
@@ -909,7 +1050,7 @@
             novo('e', pos);
         };
         const real = !!n && !!n.ref && ['p', 's', 'e'].includes(n.t);
-        const itens = [['＋', 'Etapa', novaEtapa], ['＋', 'Atividade', () => novo('s', pos)], ['＋', 'Anexo', () => modalAnexo(pos)]];
+        const itens = [['＋', 'Etapa', novaEtapa], ['＋', 'Atividade', () => novo('s', pos)], ['＋', 'Anexo', () => modalAnexo(pos)], ['＋', 'Nota', () => novo('n', pos)]];
         if (n) {
             itens.push(null, ['✏️', 'Renomear', () => setTimeout(() => { sel = { k: 'n', id: n.id }; markSel(); editar(n.id); }, 0)]);
             if (n.t === 'e') itens.push(['📝', 'Descrição', () => setTimeout(() => { descEdit = n.id; render(); editar(n.id, 'desc'); }, 0)]);
@@ -957,23 +1098,159 @@
         ids.forEach((id, i) => novoArquivo(id, pos.x + i * 24, pos.y + i * 24));
     }
     async function statusLote(novo) {
-        const ns = idsSel().map(nodeById).filter(n => n && n.t === 'e'); if (!ns.length) return;
+        const ns = etapasSel(); if (!ns.length) return;
         const reais = ns.filter(n => n.ref && findEtapa(n.ref)), rascunhos = ns.filter(n => !n.ref);
-        if (novo !== 'Não iniciado' && typeof condPendentes === 'function') {
-            const bloq = reais.filter(n => condPendentes(n.ref).length);
-            if (bloq.length && !confirm(`${bloq.length} etapa(s) têm condições pendentes. Mudar o status mesmo assim?`)) return;
-        }
-        rascunhos.forEach(n => { n.st = novo; });
-        if (reais.length) {
-            const antes = reais.map(n => [n.ref, findEtapa(n.ref).status]);
-            const aplica = (id, st) => { findEtapa(id).status = st; if (typeof etapaPatchCaches === 'function') etapaPatchCaches(id, { status: st }); };
-            reais.forEach(n => aplica(n.ref, novo));
-            const { error } = await sb.from('etapas').update({ status: novo }).in('id', reais.map(n => n.ref));
-            if (error) { antes.forEach(([id, st]) => aplica(id, st)); toast('Erro ao atualizar o status: ' + error.message, 'error'); }
-        }
+        let ok = true;
+        await comAcao('status das etapas', async () => {
+            if (reais.length) ok = await statusReais(reais.map(n => n.ref), novo);
+            if (ok) rascunhos.forEach(n => { n.st = novo; });
+        });
+        if (!ok) return atualizar();
         salvar(); refreshProjetos(); atualizar();
         toast(`${ns.length} etapa(s) agora em "${novo}".`);
     }
+    async function statusPainel(novo) {
+        const ids = [...pnSel].filter(id => findEtapa(id)); if (!ids.length) return;
+        let ok = true;
+        await comAcao('status das etapas', async () => { ok = await statusReais(ids, novo); });
+        refreshProjetos(); atualizar();
+        if (ok) toast(`${ids.length} etapa(s) agora em "${novo}".`);
+    }
+    const aplicaStatus = (id, st) => { const e = findEtapa(id); if (!e) return; e.status = st; if (typeof etapaPatchCaches === 'function') etapaPatchCaches(id, { status: st }); };
+    async function gravaStatus(pares) {
+        const grupos = new Map();
+        pares.forEach(([id, st]) => { if (!grupos.has(st)) grupos.set(st, []); grupos.get(st).push(id); });
+        for (const [st, ids] of grupos) { ids.forEach(id => aplicaStatus(id, st)); await sb.from('etapas').update({ status: st }).in('id', ids); }
+        refreshProjetos();
+    }
+    async function statusReais(ids, novo) {
+        const reais = ids.filter(id => findEtapa(id)); if (!reais.length) return true;
+        if (novo !== 'Não iniciado' && typeof condPendentes === 'function') {
+            const bloq = reais.filter(id => condPendentes(id).length);
+            if (bloq.length && !confirm(`${bloq.length} etapa(s) têm condições pendentes. Mudar o status mesmo assim?`)) return false;
+        }
+        const antes = reais.map(id => [id, findEtapa(id).status]);
+        reais.forEach(id => aplicaStatus(id, novo));
+        const { error } = await sb.from('etapas').update({ status: novo }).in('id', reais);
+        if (error) { antes.forEach(([id, st]) => aplicaStatus(id, st)); toast('Erro ao atualizar o status: ' + error.message, 'error'); return false; }
+        if (emAcao) emAcao.push({ desfazer: () => gravaStatus(antes), refazer: () => gravaStatus(reais.map(id => [id, novo])) });
+        return true;
+    }
+    function achaObj(tab, id) {
+        const R = refs();
+        return tab === 'etapas' ? R.E.get(id)?.e : tab === 'sessoes' ? R.S.get(id)?.s : tab === 'projetos' ? R.P.get(id) : anxReg.get(id);
+    }
+    async function alteraCampo(tab, id, campo, valor) {
+        const obj = achaObj(tab, id); if (!obj) return false;
+        const antes = obj[campo];
+        const { error } = await updateChecado(tab, { [campo]: valor }, id);
+        if (error) { toast('Erro ao salvar: ' + error.message, 'error'); return false; }
+        obj[campo] = valor;
+        const grava = async v => { const o = achaObj(tab, id); if (!o) return; const r = await updateChecado(tab, { [campo]: v }, id); if (!r.error) o[campo] = v; refreshProjetos(); };
+        if (emAcao) emAcao.push({ desfazer: () => grava(antes), refazer: () => grava(valor) });
+        return true;
+    }
+    async function moverEtapaReg(ref, o) {
+        const ctx = findEtapaCtx(ref); if (!ctx) return;
+        const lista = ctx.s ? ctx.s.etapas : ctx.p.soltas, i = lista.findIndex(x => x.id === ref), prox = lista[i + 1] ? lista[i + 1].id : null;
+        const antes = prox != null ? { beforeId: prox } : ctx.s ? { sessaoId: ctx.s.id } : { topo: 'end' };
+        await moverEtapa(ref, o);
+        if (emAcao) emAcao.push({ desfazer: () => moverEtapa(ref, antes), refazer: () => moverEtapa(ref, o) });
+    }
+    async function moverParaDestino(ids, d) {
+        const R = refs(); let ops = [];
+        if (d.tipo === 'atv') ops = ids.map(id => [id, { sessaoId: d.sid }]);
+        else if (d.tipo === 'solta') ops = ids.map(id => [id, { topo: 'end' }]);
+        else {
+            const o = R.E.get(d.id); if (!o) return;
+            const lista = (o.s ? o.s.etapas : o.p.soltas).filter(x => !ids.includes(x.id)), i = lista.findIndex(x => x.id === d.id);
+            const prox = d.pos === 'antes' ? lista[i] : lista[i + 1], fim = o.s ? { sessaoId: o.s.id } : { topo: 'end' };
+            ops = ids.map(id => [id, prox ? { beforeId: prox.id } : fim]);
+        }
+        for (const [id, op] of ops) await moverEtapaReg(id, op);
+    }
+    function ajustaNos(ids) {
+        const d = D(); if (!d) return;
+        const afetadas = new Set();
+        ids.forEach(id => {
+            const nd = d.nodes.find(n => n.t === 'e' && n.ref === id), ctx = findEtapaCtx(id); if (!nd || !ctx) return;
+            const sn = ctx.s ? d.nodes.find(n => n.t === 's' && n.ref === ctx.s.id) : null;
+            if (nd.pai && (!sn || nd.pai !== sn.id)) afetadas.add(nd.pai);
+            if (sn) { nd.pai = sn.id; afetadas.add(sn.id); }
+            else if (nd.pai) { const velho = nodeById(nd.pai); nd.pai = null; nd.w = TIPO.e.w; if (velho) { nd.x = velho.x + velho.w + 40; nd.y = velho.y; } }
+        });
+        afetadas.forEach(sid => {
+            const sn = nodeById(sid); if (!sn) return;
+            const idx = k => { if (!k.ref) return 1e6 + (k.o || 0); const c = findEtapaCtx(k.ref), i = c && c.s ? c.s.etapas.findIndex(x => x.id === k.ref) : -1; return i < 0 ? 1e6 + (k.o || 0) : i; };
+            kids(sn).sort((a, b) => idx(a) - idx(b)).forEach((k, i) => { k.o = i; });
+        });
+    }
+    async function soltarEtapasPainel(ev, ids) {
+        const p = toWorld(ev.clientX, ev.clientY);
+        const excl = new Set(ids.map(id => D().nodes.find(n => n.t === 'e' && n.ref === id)).filter(Boolean).map(n => n.id));
+        const al = alvoSnap({ id: null }, p, excl);
+        if (al && !al.a.ref) return toast('Esta atividade existe só no mapa: não dá para mover etapas reais para ela.', 'warning');
+        await comAcao('mover etapas', async () => {
+            if (al) {
+                const irmaos = kids(al.a).filter(k => !excl.has(k.id) && k.ref), antes = al.idx < irmaos.length ? irmaos[al.idx].ref : null;
+                for (const id of ids) await moverEtapaReg(id, antes != null ? { beforeId: antes } : { sessaoId: al.a.ref });
+            } else {
+                for (const id of ids) { const c = findEtapaCtx(id); if (c && c.s) await moverEtapaReg(id, { topo: 'end' }); }
+            }
+            ids.forEach((id, i) => {
+                let nd = D().nodes.find(n => n.t === 'e' && n.ref === id);
+                if (!nd) { nd = { id: uid(), t: 'e', ref: id, x: Math.round(p.x) + i * 24, y: Math.round(p.y) + i * 24, w: TIPO.e.w, c: 2 }; D().nodes.push(nd); recem.add(nd.id); }
+                else if (!al) { nd.pai = null; nd.w = TIPO.e.w; nd.x = Math.round(p.x) + i * 24; nd.y = Math.round(p.y) + i * 24; recem.add(nd.id); }
+            });
+            ajustaNos(ids);
+        });
+        salvar(); refreshProjetos(); atualizar();
+    }
+    function marcaP(ids, on) { ids.forEach(id => { if (on) pnSel.add(id); else pnSel.delete(id); }); desenhaPainel(); }
+    function editarDescPainel(d) {
+        const id = +d.dataset.eid, obj = achaObj('etapas', id); if (!obj) return;
+        if (!currentUserCanEdit) return toast('Você não tem permissão para editar itens do projeto.', 'warning');
+        const antes = String(obj.descricao || '').trim();
+        editing = true; d.contentEditable = 'true'; d.focus(); document.getSelection().selectAllChildren(d);
+        let cancelou = false;
+        d.onpaste = e => { e.preventDefault(); document.execCommand('insertText', false, ((e.clipboardData || window.clipboardData).getData('text')) || ''); };
+        d.onkeydown = e => {
+            if (e.key === 'Enter') { e.preventDefault(); d.blur(); }
+            if (e.key === 'Escape') { e.stopPropagation(); cancelou = true; d.blur(); }
+        };
+        d.onblur = async () => {
+            editing = false; d.contentEditable = 'false';
+            const v = cancelou ? antes : textoDe(d);
+            if (v === antes) return desenhaPainel();
+            await comAcao('descrição', () => alteraCampo('etapas', id, 'descricao', v));
+            refreshProjetos(); atualizar();
+        };
+    }
+    function alvoDrop(ev) {
+        const t = ev.target; if (!t || !t.closest) return null;
+        const re = t.closest('.fp-e');
+        if (re) {
+            const id = +re.dataset.eid; if (arrP.includes(id)) return null;
+            const r = re.getBoundingClientRect();
+            return { tipo: 'etapa', id, pos: ev.clientY < r.top + r.height / 2 ? 'antes' : 'depois', el: re };
+        }
+        const ra = t.closest('.fp-atv'); if (ra) return { tipo: 'atv', sid: +ra.dataset.sid, el: ra };
+        const rs = t.closest('[data-solta]'); if (rs) return { tipo: 'solta', el: rs };
+        return null;
+    }
+    const limpaDrop = () => $('fl-panel').querySelectorAll('.fp-drop-b,.fp-drop-a,.fp-drop-in').forEach(x => x.classList.remove('fp-drop-b', 'fp-drop-a', 'fp-drop-in'));
+    function marcaDrop(d) { limpaDrop(); d.el.classList.add(d.tipo === 'etapa' ? (d.pos === 'antes' ? 'fp-drop-b' : 'fp-drop-a') : 'fp-drop-in'); }
+    function botaoVoltar() {
+        const f = pn.foco; if (!f) return '';
+        const R = refs(); let alvo = null;
+        if (f.k === 'e') { const o = R.E.get(f.id); if (o) alvo = o.s ? { k: 's', id: o.s.id, ic: '🗂', nome: o.s.nome } : { k: 'p', id: o.p.id, ic: '📁', nome: o.p.nome }; }
+        else if (f.k === 's') { const o = R.S.get(f.id); if (o) alvo = { k: 'p', id: o.p.id, ic: '📁', nome: o.p.nome }; }
+        return alvo ? `<button type="button" class="fp-back" data-voltar="${alvo.k}:${alvo.id}" title="Voltar">← ${alvo.ic} ${escH(alvo.nome)}</button>` : '';
+    }
+    const barraSel = () => {
+        const n = [...pnSel].filter(id => findEtapa(id)).length; if (!n) return '';
+        return `<div class="fp-bulk"><span>${n} etapa${n === 1 ? '' : 's'}</span><button type="button" data-pst="Não iniciado" title="Não iniciado" aria-label="Não iniciado"><i style="background:#94a3b8"></i></button><button type="button" data-pst="Em andamento" title="Em andamento" aria-label="Em andamento"><i style="background:#eab308"></i></button><button type="button" data-pst="Concluído" title="Concluído" aria-label="Concluído"><i style="background:#10b981"></i></button><button type="button" class="x" data-pclear="1" title="Limpar seleção (Esc)">✕ Limpar</button></div>`;
+    };
     function editarReal() {
         const n = selNode(), f = n && n.ref && n.t !== 'a' ? { k: n.t, id: n.ref } : pn.foco;
         if (!f) return toast('Selecione um item do mapa que venha de um projeto.', 'warning');
@@ -982,7 +1259,7 @@
         if (f.k === 'e') return editarEtapa(f.id);
         const o = refs().S.get(f.id); if (o) editarSessao(f.id, o.p.id); else toast('Atividade não encontrada.', 'warning');
     }
-    window.addEventListener('fd:projetos', () => { if (root && root.offsetParent !== null && D()) atualizar(); });
+    window.addEventListener('fd:projetos', () => { if (root && root.offsetParent !== null && D()) atualizar(true); });
 
     function toWorld(cx, cy) { const r = view.getBoundingClientRect(), v = D().view; return { x: (cx - r.left - v.x) / v.z, y: (cy - r.top - v.y) / v.z }; }
     function track(ev, move, up) {
@@ -1046,11 +1323,15 @@
     async function moverVarias(ord, alvo) {
         const irmaos = kids(alvo.a).filter(k => !alvo.exc.has(k.id) && k.ref);
         const antes = alvo.idx < irmaos.length ? irmaos[alvo.idx].ref : null;
-        for (const g of ord.filter(x => x.ref)) await moverEtapa(g.ref, antes != null ? { beforeId: antes } : { sessaoId: alvo.a.ref });
+        await comAcao('mover etapas', async () => {
+            for (const g of ord.filter(x => x.ref)) await moverEtapaReg(g.ref, antes != null ? { beforeId: antes } : { sessaoId: alvo.a.ref });
+        });
         salvar(); atualizar();
     }
     async function soltarVarias(ord) {
-        for (const g of ord.filter(x => x.ref)) { const c = findEtapaCtx(g.ref); if (c && c.s) await moverEtapa(g.ref, { topo: 'end' }); }
+        await comAcao('mover etapas', async () => {
+            for (const g of ord.filter(x => x.ref)) { const c = findEtapaCtx(g.ref); if (c && c.s) await moverEtapaReg(g.ref, { topo: 'end' }); }
+        });
         salvar(); atualizar();
     }
     function startDragEtapas(ev, n, jaEstava) {
@@ -1195,11 +1476,14 @@
         const real = !!n.ref && ['p', 's', 'e', 'a'].includes(n.t);
         if (real && n.t !== 'a' && !currentUserCanEdit) { descEdit = null; return toast('Você não tem permissão para editar itens do projeto.', 'warning'); }
         if (real && info(n, refs()).gone) return;
+        if (n.t === 'n' && !desc) el.textContent = n.txt || '';
         const antes = textoDe(el);
         editing = true; el.contentEditable = 'true'; el.focus(); document.getSelection().selectAllChildren(el);
         let cancelou = false;
+        const nota = n.t === 'n' && !desc;
+        el.onpaste = e => { e.preventDefault(); document.execCommand('insertText', false, ((e.clipboardData || window.clipboardData).getData('text')) || ''); };
         el.onkeydown = e => {
-            if (e.key === 'Enter' && !(e.shiftKey && n.t === 'n' && !desc)) { e.preventDefault(); el.blur(); }
+            if (e.key === 'Enter' && (!nota || e.ctrlKey || e.metaKey)) { e.preventDefault(); el.blur(); }
             if (e.key === 'Escape') { cancelou = true; el.blur(); }
         };
         el.onblur = () => {
@@ -1212,6 +1496,7 @@
                 n.desc = v; salvar(); return render();
             }
             const nome = v === null ? '' : v;
+            if (nota && !nome && !n.txt) return descarta(n);
             if (n.real) { if (nome) { n.txt = nome; render(); efetivar(n); } else descarta(n); return; }
             if (real) { render(); if (nome && nome !== antes) renomearReal(n, nome); return; }
             if (nome) { n.txt = nome; salvar(); }
@@ -1219,29 +1504,26 @@
         };
     }
     async function salvarDescricao(n, v) {
-        const obj = refs().E.get(n.ref)?.e; if (!obj) return;
-        const { error } = await updateChecado('etapas', { descricao: v }, n.ref);
-        if (error) { toast('Erro ao salvar a descrição: ' + error.message, 'error'); return atualizar(); }
-        obj.descricao = v; refreshProjetos(); atualizar();
+        await comAcao('descrição', () => alteraCampo('etapas', n.ref, 'descricao', v));
+        refreshProjetos(); atualizar();
     }
     async function renomearReal(n, nome) {
-        const R = refs(), tab = { p: 'projetos', s: 'sessoes', e: 'etapas', a: 'arquivos' }[n.t];
-        const obj = n.t === 'p' ? R.P.get(n.ref) : n.t === 's' ? R.S.get(n.ref)?.s : n.t === 'e' ? R.E.get(n.ref)?.e : anxReg.get(n.ref);
-        if (!obj) return;
-        const { error } = await updateChecado(tab, { nome }, n.ref);
-        if (error) { toast('Erro ao renomear: ' + error.message, 'error'); return atualizar(); }
-        obj.nome = nome;
-        if (n.t !== 'a') addLog('update', { p: 'projeto', s: 'sessao', e: 'etapa' }[n.t], n.ref, { nome: `renomeado para "${nome}"` });
+        const tab = { p: 'projetos', s: 'sessoes', e: 'etapas', a: 'arquivos' }[n.t];
+        await comAcao('renomear', async () => {
+            if (await alteraCampo(tab, n.ref, 'nome', nome) && n.t !== 'a') addLog('update', { p: 'projeto', s: 'sessao', e: 'etapa' }[n.t], n.ref, { nome: `renomeado para "${nome}"` });
+        });
         refreshProjetos(); atualizar();
     }
     document.addEventListener('keydown', ev => {
         if (!root || root.offsetParent === null || !D() || editing) return;
-        if (ev.target.closest('input, textarea, select, [contenteditable=true]') || !$('modal-ov').classList.contains('hidden')) return;
+        if (ev.target.closest('input:not([type=checkbox]), textarea, select, [contenteditable=true]') || !$('modal-ov').classList.contains('hidden')) return;
+        if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && !ev.shiftKey) { ev.preventDefault(); desfazer(); return; }
+        if ((ev.ctrlKey || ev.metaKey) && (ev.key.toLowerCase() === 'y' || (ev.key.toLowerCase() === 'z' && ev.shiftKey))) { ev.preventDefault(); refazer(); return; }
         if (ev.code === 'Space') { if (ev.target.closest('button, a')) return; ev.preventDefault(); if (!espaco) { espaco = true; atualizaMao(); } return; }
         if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'a') { ev.preventDefault(); setSelIds(D().nodes.filter(n => !oculto(n)).map(n => n.id)); }
         else if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); remover(); }
         else if (ev.key === 'Tab' && selNode()) { ev.preventDefault(); filho(); }
-        else if (ev.key === 'Escape') { sel = null; markSel(); }
+        else if (ev.key === 'Escape') { sel = null; markSel(); if (pnSel.size) { pnSel.clear(); desenhaPainel(); } }
     });
     document.addEventListener('keyup', ev => { if (ev.code === 'Space' && espaco) { espaco = false; atualizaMao(); } });
     window.addEventListener('blur', () => { if (espaco) { espaco = false; atualizaMao(); } });
@@ -1254,7 +1536,7 @@
         const c = centro(), w = TIPO[t].w, j = () => Math.round((Math.random() - .5) * 60);
         const n = Object.assign({
             id: uid(), t, x: Math.round(c.x - w / 2) + j(), y: Math.round(c.y - 30) + j(), w,
-            txt: { b: 'Novo bloco', s: 'Nova atividade', e: 'Nova etapa', n: 'Nota' }[t], c: { p: 0, s: 1, e: 2, n: 3, b: 6 }[t]
+            txt: { b: 'Novo bloco', s: 'Nova atividade', e: 'Nova etapa', n: '' }[t], c: { p: 0, s: 1, e: 2, n: 3, b: 6 }[t]
         }, t === 'b' ? { h: 240 } : {}, extra || {});
         if (dedicado() && (t === 's' || t === 'e') && !n.ref) n.real = 1;
         D().nodes.push(n); recem.add(n.id);
@@ -1482,5 +1764,5 @@
         if (falha) toast('Projeto criado, mas parte do conteúdo falhou: ' + falha.message, 'warning'); else toast(`Projeto "${nome}" criado a partir do bloco! 🎉`);
     }
 
-    window.Flow = { abrir, trocar, recarregar, novo, filho, cor, remover, zoom, ajustar, modalMapa, salvarMapa, excluirMapa, modalImportar, marcar, importar, modalBloco, blocoProjeto, alternarDep, irProjeto, mao, aba, projAnx, enviar, desanexar, painel, foco, status, addAoMapa, abrirNoProjetos, editarReal, axProj, axEscolher, axEnviar, statusLote };
+    window.Flow = { abrir, trocar, recarregar, novo, filho, cor, remover, zoom, ajustar, modalMapa, salvarMapa, excluirMapa, modalImportar, marcar, importar, modalBloco, blocoProjeto, alternarDep, irProjeto, mao, aba, projAnx, enviar, desanexar, desfazer, refazer, painel, foco, status, addAoMapa, abrirNoProjetos, editarReal, axProj, axEscolher, axEnviar, statusLote };
 })();
