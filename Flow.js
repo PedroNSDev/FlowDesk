@@ -15,7 +15,8 @@
     let pnSel = new Set(), arrP = null, snapBase = null, emAcao = null, restaurando = false, commitAgendado = false;
     const pilha = { des: [], ref: [] };
     let dragAtivo = false, Rult = null, modoMarcar = false, descEdit = null;
-    const recem = new Set(), arqCache = {}, carregandoArq = new Set();
+    let busca = { q: '', res: [], idx: 0, aberto: false };
+    const recem = new Set(), arqCache = {}, carregandoArq = new Set(), notasNovas = new Set();
 
     const uid = () => Math.random().toString(36).slice(2, 9);
     const D = () => atual && atual.dados;
@@ -44,7 +45,7 @@
         .fl-bar .sp{flex:1}
         .fl-bar .zl{min-width:46px;text-align:center;font:600 .78rem var(--font);color:var(--muted)}
         .fl-st{font:600 .75rem var(--font);color:var(--muted);margin-left:6px}
-        .fl-wrap{display:flex;height:calc(100vh - 150px);min-height:460px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);user-select:none;-webkit-user-select:none}
+        .fl-wrap{display:flex;flex:1;min-height:0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);user-select:none;-webkit-user-select:none}
         body.fl-drag,body.fl-drag *{user-select:none!important;-webkit-user-select:none!important}
         .fl-view{position:relative;flex:1;min-width:0;height:100%;overflow:hidden;touch-action:none;cursor:default;
             background-image:radial-gradient(#cbd5e1 1px,transparent 1px);background-size:24px 24px;background-color:#f8fafc}
@@ -86,10 +87,14 @@
             padding:8px 12px 8px 10px;box-shadow:0 1px 4px rgba(15,23,42,.12);cursor:grab;font:600 .84rem var(--font);color:var(--text);user-select:none}
         .fl-n.sel{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 28%,transparent),0 2px 8px rgba(15,23,42,.15)}
         .fl-n.gone{opacity:.55;border-style:dashed}
-        .fl-n.fl-n-n{background:color-mix(in srgb,var(--c) 15%,#fff);border-color:color-mix(in srgb,var(--c) 40%,#fff);border-left-color:var(--c);min-width:120px}
-        .fl-n.fl-n-n .fl-t{white-space:pre-wrap;font-weight:500;overflow-wrap:anywhere;line-height:1.4}
-        .fl-n.fl-n-n .fl-t b{font-weight:700}
-        .fl-n.fl-n-n .fl-t:empty::before{content:'Escreva sua anotação…';color:#94a3b8;font-weight:500}
+        .fl-n.fl-n-n{background:color-mix(in srgb,var(--c) 12%,#fff);border-color:color-mix(in srgb,var(--c) 40%,#fff);border-left-color:var(--c);min-width:140px;padding:0}
+        .fl-nh{display:flex;align-items:center;padding:6px 12px 6px 10px;font-weight:700;background:color-mix(in srgb,var(--c) 22%,#fff);border-radius:8px 8px 0 0;border-bottom:1px solid color-mix(in srgb,var(--c) 35%,#fff)}
+        .fl-nh .fl-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:text}
+        .fl-nh .fl-t[contenteditable=true]{white-space:normal;text-overflow:clip}
+        .fl-nb{padding:8px 12px 10px 10px;min-height:38px;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:500;line-height:1.4;cursor:text}
+        .fl-nb:empty::before{content:'Escreva sua anotação…';color:#94a3b8}
+        .fl-nb[contenteditable=true]{outline:2px solid var(--acc);outline-offset:-2px;border-radius:0 0 8px 8px;background:#fff;user-select:text;-webkit-user-select:text}
+        .fl-n-n .fl-ax{padding:0 12px 8px}
         .fl-n.fl-n-b{background:color-mix(in srgb,var(--c) 7%,transparent);border:2px dashed var(--c);border-radius:16px;padding:0;box-shadow:none}
         .fl-n.fl-n-b.sel{border-style:solid}
         .fl-row{display:flex;align-items:flex-start;gap:7px}
@@ -195,6 +200,36 @@
         .fl-panel .fp-drop-b{box-shadow:0 -3px 0 var(--acc)}
         .fl-panel .fp-drop-a{box-shadow:0 3px 0 var(--acc)}
         .fl-panel .fp-drop-in{background:var(--acc-lt);outline:2px dashed var(--acc)}
+        #tab-flow{max-width:none;margin:-20px -30px -48px}
+        #tab-flow.active{display:flex;flex-direction:column;height:calc(100vh - 16px)}
+        @media(max-width:860px){#tab-flow{margin:-8px -10px -32px}#tab-flow.active{height:calc(100vh - 72px)}}
+        .fl-top{margin-bottom:6px}
+        .fl-bar{margin:0 0 6px}
+        .fl-qw{position:relative;margin-left:auto;flex:1;min-width:200px;max-width:440px}
+        .fl-q{width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:999px;padding:7px 14px 7px 34px;font:500 .82rem var(--font);color:var(--text);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center;background-size:16px}
+        .fl-q:focus{outline:2px solid var(--acc);outline-offset:-1px}
+        .fl-qr{display:none;position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:60;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.22);max-height:min(60vh,440px);overflow:auto;padding:4px}
+        .fl-qh{padding:6px 10px;font:600 .7rem var(--font);color:var(--muted)}
+        .fl-qi{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border-radius:8px;cursor:pointer}
+        .fl-qi:hover,.fl-qi.on{background:var(--acc-lt)}
+        .fl-qi .ic{flex:none;width:18px;text-align:center}
+        .fl-qi .t{font:600 .82rem var(--font);overflow-wrap:anywhere}
+        .fl-qi .s{font:500 .7rem var(--font);color:var(--muted);margin-top:1px;overflow-wrap:anywhere}
+        .fl-qi mark{background:#fde68a;color:inherit;border-radius:3px;padding:0 1px}
+        .fl-view.buscando .fl-n:not(.achado):not(.contem){filter:grayscale(1);opacity:.3}
+        .fl-view.buscando .fl-n.contem{opacity:.85}
+        .fl-view.buscando .fl-svg{opacity:.2}
+        .fl-n.achado{z-index:12;box-shadow:0 0 0 3px #f59e0b,0 0 18px 4px rgba(245,158,11,.55)}
+        .fl-n.piscando{animation:flpulse .5s ease-in-out 3}
+        @keyframes flpulse{50%{box-shadow:0 0 0 6px #3b82f6,0 0 28px 8px rgba(59,130,246,.6)}}
+        .fl-world.anim{transition:transform .45s cubic-bezier(.22,.7,.2,1)}
+        .fl-view.grade{background-image:linear-gradient(to right,rgba(100,116,139,.34) 1px,transparent 1px),linear-gradient(to bottom,rgba(100,116,139,.34) 1px,transparent 1px),linear-gradient(to right,rgba(148,163,184,.22) 1px,transparent 1px),linear-gradient(to bottom,rgba(148,163,184,.22) 1px,transparent 1px)}
+        .fl-sw{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font:600 .78rem var(--font);color:var(--muted);user-select:none;padding:0 6px}
+        .fl-sw input{appearance:none;-webkit-appearance:none;flex:none;width:34px;height:20px;margin:0;border-radius:999px;background:#cbd5e1;position:relative;cursor:pointer;transition:background .15s}
+        .fl-sw input::after{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.3);transition:transform .15s}
+        .fl-sw input:checked{background:var(--acc)}
+        .fl-sw input:checked::after{transform:translateX(14px)}
+        .fl-sw:has(input:checked){color:var(--acc)}
         .fl-add{position:absolute;right:10px;top:9px;border:1px solid var(--c);background:var(--surface);color:var(--c);border-radius:20px;padding:1px 9px;font:700 .68rem var(--font);cursor:pointer}
         .fl-add:hover{background:var(--c);color:#fff}
         .fl-hd .fl-row{padding-right:74px}
@@ -215,6 +250,7 @@
                 <button class="btn btn-p btn-sm" onclick="Flow.modalMapa()">+ Novo mapa</button>
                 <button class="btn btn-s btn-sm" id="fl-cfg" onclick="Flow.modalMapa(true)" title="Nome, visibilidade e exclusão do mapa">⚙️</button>
                 <button class="btn btn-s btn-sm" onclick="Flow.recarregar()" title="Recarregar (útil em mapas compartilhados)">↻</button>
+                <div class="fl-qw" id="fl-qw"><input id="fl-q" class="fl-q" type="search" placeholder="Pesquisar no mapa…  (Ctrl+F)" autocomplete="off" aria-label="Pesquisar no mapa"><div class="fl-qr" id="fl-qr"></div></div>
             </div>
         <div class="fl-bar" id="fl-bar">
             <button class="btn btn-s btn-sm" onclick="Flow.novo('b')">▭ Bloco</button>
@@ -228,6 +264,7 @@
             <button class="btn btn-s btn-sm" id="fl-pbtn" onclick="Flow.painel()" title="Ver os detalhes do item selecionado">👁 Detalhes</button>
             <button class="btn btn-p btn-sm" id="fl-bp" onclick="Flow.modalBloco()" title="Cria um projeto a partir do que está dentro do bloco selecionado">💾 Bloco → Projeto</button>
             <span class="sp"></span>
+            <label class="fl-sw" title="Modo grade: alinha os itens à grade ao mover, redimensionar e criar"><input type="checkbox" id="fl-grade" aria-label="Modo grade"><span>▦ Grade</span></label>
             <button class="btn btn-s btn-sm" id="fl-mao" onclick="Flow.mao()" title="Mover a tela arrastando (ou segure Espaço, ou use o botão do meio do mouse)">✋ Mover</button>
             <button class="btn btn-s btn-sm" onclick="Flow.zoom(-1)">−</button><span class="zl" id="fl-zl">100%</span>
             <button class="btn btn-s btn-sm" onclick="Flow.zoom(1)">+</button>
@@ -244,6 +281,30 @@
         view.addEventListener('mousedown', ev => { if (!ev.target.closest('[contenteditable=true]')) ev.preventDefault(); });
         view.addEventListener('dblclick', onDbl);
         view.addEventListener('contextmenu', abreMenu);
+        const qi = $('fl-q'), qr = $('fl-qr');
+        qi.addEventListener('input', () => { busca.q = qi.value; busca.idx = 0; busca.aberto = !!qi.value.trim(); aplicaBusca(); desenhaLista(); });
+        qi.addEventListener('focus', () => { if (qi.value.trim()) { busca.aberto = true; desenhaLista(); } });
+        qi.addEventListener('keydown', ev => {
+            if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+                ev.preventDefault(); if (!busca.res.length) return;
+                busca.aberto = true; busca.idx = (busca.idx + (ev.key === 'ArrowDown' ? 1 : -1) + busca.res.length) % busca.res.length;
+                desenhaLista(); const on = qr.querySelector('.fl-qi.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
+            } else if (ev.key === 'Enter') {
+                ev.preventDefault(); if (!busca.res.length) return;
+                const r = busca.res[busca.idx]; busca.idx = (busca.idx + 1) % busca.res.length; busca.aberto = false; desenhaLista(); irParaNo(r.id);
+            } else if (ev.key === 'Escape') { ev.preventDefault(); limpaBusca(); qi.blur(); }
+        });
+        qr.addEventListener('click', ev => { const it = ev.target.closest('.fl-qi'); if (it) { busca.idx = +it.dataset.i + 1; if (busca.idx >= busca.res.length) busca.idx = 0; busca.aberto = false; desenhaLista(); irParaNo(it.dataset.q); } });
+        document.addEventListener('pointerdown', ev => { if (busca.aberto && !ev.target.closest('#fl-qw')) { busca.aberto = false; desenhaLista(); } }, true);
+        $('fl-grade').addEventListener('change', ev => {
+            if (!D()) return;
+            D().grade = ev.target.checked;
+            if (D().grade) {
+                const fora = D().nodes.filter(x => !x.pai && (x.x % GRADE || x.y % GRADE)).length;
+                if (fora && confirm(`${fora} item(ns) estão fora da grade. Alinhar agora?`)) alinharTudo();
+            }
+            salvar(); applyView(); render();
+        });
         $('fl-bulk').addEventListener('click', ev => {
             const b = ev.target.closest('button'); if (!b) return;
             if (b.dataset.x) setSelIds([]); else statusLote(b.dataset.st);
@@ -360,7 +421,7 @@
         $('fl-cfg').classList.toggle('hidden', !mapas.length);
     }
     function telaVazia(ic, tit, txt, criar) {
-        $('fl-bar').classList.add('hidden'); world.classList.add('hidden'); $('fl-panel').classList.add('hidden');
+        $('fl-bar').classList.add('hidden'); world.classList.add('hidden'); $('fl-panel').classList.add('hidden'); $('fl-qw').style.display = 'none';
         view.querySelector('.fl-vazio')?.remove();
         view.insertAdjacentHTML('beforeend', `<div class="fl-vazio"><div class="ei">${ic}</div><h3>${tit}</h3><p>${txt}</p>${criar ? '<button class="btn btn-p" onclick="Flow.modalMapa()">+ Criar mapa</button>' : ''}</div>`);
     }
@@ -368,11 +429,11 @@
         const r = await sb.from('flows').select('*').eq('id', id).single();
         if (r.error || !r.data) { toast('Não consegui abrir o mapa.', 'error'); return; }
         const m = r.data, d = m.dados || {};
-        m.dados = { v: 1, view: d.view || { x: 60, y: 60, z: 1 }, nodes: d.nodes || [], edges: d.edges || [] };
+        m.dados = { v: 1, view: d.view || { x: 60, y: 60, z: 1 }, nodes: d.nodes || [], edges: d.edges || [], grade: !!d.grade };
         atual = m; sel = null;
         try { localStorage.setItem('fd-flow-' + currentWorkspace.id, String(id)); } catch (e) { }
         view.querySelector('.fl-vazio')?.remove();
-        $('fl-bar').classList.remove('hidden'); world.classList.remove('hidden');
+        $('fl-bar').classList.remove('hidden'); world.classList.remove('hidden'); $('fl-qw').style.display = ''; limpaBusca();
         setStatus('');
         const ded = !!m.projeto_id; let primeira = false;
         if (ded) {
@@ -476,6 +537,7 @@
             const o = R.E.get(n.ref); if (!o) return { txt: n.txt || '(etapa removida)', gone: true };
             return { txt: o.e.nome, st: o.e.status, sub: `${o.p.nome}${o.s ? ' · ' + o.s.nome : ''}` };
         }
+        if (n.t === 'n') return { txt: n.titulo || 'Anotação', corpo: n.txt || '' };
         return { txt: n.txt || '', st: n.t === 'e' ? n.st : undefined };
     }
 
@@ -488,10 +550,6 @@
     const temDesc = (k, R) => k.t === 'e' && (descEdit === k.id || !!descDe(k, R));
     const kidH = (k, R) => KH + (temDesc(k, R) ? DESC : 0) + (anexosDe(k, R || Rult || refs()).length ? ANX : 0);
     const descHtml = (n, R) => { const d = temDesc(n, R) ? descDe(n, R) : null; return d === null ? '' : `<div class="fl-ds" title="${escH(d)}">${escH(d)}</div>`; };
-    const notaHtml = t => {
-        const l = String(t || '').split('\n');
-        return l.length > 1 ? `<b>${escH(l[0])}</b>\n${escH(l.slice(1).join('\n'))}` : escH(t || '');
-    };
     function chipsNo(n, R) {
         const l = anexosDe(n, R); if (!l.length) return '';
         return `<div class="fl-ax">${l.slice(0, 2).map(f => `<button type="button" class="fl-chip" data-act="open" data-arq="${f.id}" title="${escH(f.nome)}"><span>${fileIcon(f.nome)}</span><span class="n">${escH(f.nome)}</span></button>`).join('')}${l.length > 2 ? `<button type="button" class="fl-chip" data-act="clip" title="Ver todos os anexos">+${l.length - 2}</button>` : ''}</div>`;
@@ -510,13 +568,14 @@
         const ic = i.ic ? `<span>${i.ic}</span>` : n.t === 'e' ? `<i class="fl-d" data-act="chk" title="Marcar etapa (selecionar várias)" style="background:${ST_COR[i.st] || '#94a3b8'}"></i>` : (TIPO[n.t].ic ? `<span>${TIPO[n.t].ic}</span>` : '');
         const porta = '<i class="fl-port" data-act="port" title="Arraste até outro nó para ligar"></i>';
         const alca = kid ? '' : '<i class="fl-rs" data-act="resize" title="Arraste para redimensionar"></i>';
+        if (n.t === 'n') return `<div class="${cls}" data-id="${n.id}" style="${st}"><div class="fl-nh"><span class="fl-t" title="Clique para renomear">${escH(i.txt)}</span></div><div class="fl-nb" title="Clique para escrever · Enter = nova linha · Ctrl+Enter salva · Esc cancela">${escH(i.corpo)}</div>${chipsNo(n, R)}${alca}${porta}${selos(n, R)}</div>`;
         if (n.t === 's') {
             const nk = kids(n).length, fechada = !!n.fechada;
             const sub = i.sub ? `<div class="fl-s">${escH(i.sub)}</div>` : fechada ? `<div class="fl-s">${nk} etapa${nk === 1 ? '' : 's'}</div>` : '';
             return `<div class="${cls}" data-id="${n.id}" style="${st}"><div class="fl-hd"><div class="fl-row"><button type="button" class="fl-tg" data-act="toggle" title="${fechada ? 'Expandir' : 'Recolher'}">${fechada ? '▸' : '▾'}</button>${ic}<span class="fl-t" title="${escH(i.txt)}">${escH(i.txt)}</span></div>${sub}<button class="fl-add" data-act="addkid" title="Adicionar etapa a esta atividade">＋ Etapa</button></div>${!nk && !fechada ? `<div class="fl-slot" style="top:${SH}px">Solte etapas aqui</div>` : ''}${alca}${porta}${selos(n, R)}</div>`;
         }
         const thumb = i.thumb ? `<img class="fl-th" src="${escH(i.thumb)}" alt="" draggable="false" ${n.h ? 'style="height:auto;flex:1;min-height:40px" ' : ''}onerror="this.style.display='none'">` : '';
-        return `<div class="${cls}" data-id="${n.id}" style="${st}"><div class="fl-row">${ic}<span class="fl-t" title="${n.t === 'n' ? 'Clique para editar · Enter = nova linha · Ctrl+Enter salva · Esc cancela' : escH(i.txt)}">${n.t === 'n' ? notaHtml(i.txt) : escH(i.txt)}</span></div>${i.sub ? `<div class="fl-s">${escH(i.sub)}</div>` : ''}${descHtml(n, R)}${thumb}${chipsNo(n, R)}${alca}${porta}${selos(n, R)}</div>`;
+        return `<div class="${cls}" data-id="${n.id}" style="${st}"><div class="fl-row">${ic}<span class="fl-t" title="${escH(i.txt)}">${escH(i.txt)}</span></div>${i.sub ? `<div class="fl-s">${escH(i.sub)}</div>` : ''}${descHtml(n, R)}${thumb}${chipsNo(n, R)}${alca}${porta}${selos(n, R)}</div>`;
     }
     function selos(n, R) {
         if (!R.DI) return '';
@@ -539,13 +598,16 @@
         layN.innerHTML = livres.concat(presas).map(n => nodeHtml(n, R)).join('');
         if (!dragAtivo && prof < 3 && normalizar()) { salvar(); return render(prof + 1); }
         drawEdges(); updToolbar();
+        aplicaBusca(); if (busca.aberto) desenhaLista();
     }
     function applyView() {
-        const v = D().view;
+        const v = D().view, g = !!D().grade, t = 24 * v.z;
         world.style.transform = `translate(${v.x}px,${v.y}px) scale(${v.z})`;
+        view.classList.toggle('grade', g);
         view.style.backgroundPosition = `${v.x}px ${v.y}px`;
-        view.style.backgroundSize = `${24 * v.z}px ${24 * v.z}px`;
+        view.style.backgroundSize = g ? `${t * 5}px ${t * 5}px, ${t * 5}px ${t * 5}px, ${t}px ${t}px, ${t}px ${t}px` : `${t}px ${t}px`;
         $('fl-zl').textContent = Math.round(v.z * 100) + '%';
+        const gc = $('fl-grade'); if (gc) gc.checked = g;
     }
     function markSel() {
         if (!sel || sel.k !== 'm') grupo = new Set();
@@ -639,6 +701,18 @@
         salvar(); render(); if (pn.aberto) desenhaPainel();
     }
 
+    const GRADE = 24;
+    const gradeOn = () => !!(D() && D().grade);
+    const snapG = v => Math.round(v / GRADE) * GRADE;
+    const ceilG = v => Math.ceil(v / GRADE) * GRADE;
+    const floorG = v => Math.floor(v / GRADE) * GRADE;
+    const pg = v => (gradeOn() ? snapG(v) : Math.round(v));
+    const deltaGrade = (x0, y0, ux, uy) => (gradeOn() ? { x: snapG(x0 + ux) - x0, y: snapG(y0 + uy) - y0 } : { x: ux, y: uy });
+    function alinharTudo() {
+        let n = 0;
+        D().nodes.forEach(x => { if (x.pai) return; const nx = snapG(x.x), ny = snapG(x.y); if (nx !== x.x || ny !== x.y) { x.x = nx; x.y = ny; n++; } });
+        return n;
+    }
     const GAPC = 14;
     const ehTopo = n => n.t !== 'b' && !n.pai;
     const topos = () => D().nodes.filter(ehTopo);
@@ -654,7 +728,9 @@
             for (const a of rs) {
                 for (const o of obst) {
                     const b = caixa(o); if (!sobrepoe(a, b)) continue;
-                    const c = [[b.x + b.w + GAPC - a.x, 0], [-(a.x + a.w + GAPC - b.x), 0], [0, b.y + b.h + GAPC - a.y], [0, -(a.y + a.h + GAPC - b.y)]];
+                    const c = gradeOn()
+                        ? [[ceilG(b.x + b.w + GAPC) - a.x, 0], [floorG(b.x - GAPC - a.w) - a.x, 0], [0, ceilG(b.y + b.h + GAPC) - a.y], [0, floorG(b.y - GAPC - a.h) - a.y]]
+                        : [[b.x + b.w + GAPC - a.x, 0], [-(a.x + a.w + GAPC - b.x), 0], [0, b.y + b.h + GAPC - a.y], [0, -(a.y + a.h + GAPC - b.y)]];
                     mv = c.reduce((p, q) => (Math.abs(q[0]) + Math.abs(q[1]) < Math.abs(p[0]) + Math.abs(p[1]) ? q : p)); break;
                 }
                 if (mv) break;
@@ -683,7 +759,7 @@
                 const a = caixa(n), o = fixos.find(f => sobrepoe(a, caixa(f)));
                 if (!o) break;
                 const b = caixa(o), baixo = b.y + b.h + GAPC - a.y, dir = b.x + b.w + GAPC - a.x;
-                if (baixo <= dir) n.y = Math.round(n.y + baixo); else n.x = Math.round(n.x + dir);
+                if (baixo <= dir) n.y = gradeOn() ? ceilG(b.y + b.h + GAPC) : Math.round(n.y + baixo); else n.x = gradeOn() ? ceilG(b.x + b.w + GAPC) : Math.round(n.x + dir);
                 mudou = true;
             }
             fixos.push(n);
@@ -872,7 +948,7 @@
     }
     function novoArquivo(arqId, x, y) {
         const f = anxReg.get(arqId); if (!f) return;
-        const n = { id: uid(), t: 'a', ref: arqId, txt: f.nome, x: Math.round(x), y: Math.round(y), w: TIPO.a.w, c: 5 };
+        const n = { id: uid(), t: 'a', ref: arqId, txt: f.nome, x: pg(x), y: pg(y), w: TIPO.a.w, c: 5 };
         D().nodes.push(n); recem.add(n.id); sel = { k: 'n', id: n.id }; salvar(); render();
     }
     async function anexar(n, ids) {
@@ -951,7 +1027,7 @@
         const ss = d.nodes.filter(n => n.t === 's' && n.ref);
         const colX = ss.length ? Math.min(...ss.map(n => n.x)) : 60;
         let y = ss.length ? Math.max(...ss.map(n => n.y + (n.h || 100))) + 40 : 40;
-        const cria = (t, ref, x, yy) => { const n = { id: uid(), t, ref, x, y: yy, w: TIPO[t].w, c: { p: 0, s: 1, e: 2 }[t] }; d.nodes.push(n); return n; };
+        const cria = (t, ref, x, yy) => { const n = { id: uid(), t, ref, x: d.grade ? snapG(x) : x, y: d.grade ? snapG(yy) : yy, w: TIPO[t].w, c: { p: 0, s: 1, e: 2 }[t] }; d.nodes.push(n); return n; };
         sessoes.forEach(sx => {
             let sn = achar('s', sx.id);
             if (!sn) { sn = cria('s', sx.id, colX, y); y += SH + Math.max(1, (sx.etapas || []).length) * (KH + GAP) + GAP + 40; }
@@ -1199,8 +1275,8 @@
             }
             ids.forEach((id, i) => {
                 let nd = D().nodes.find(n => n.t === 'e' && n.ref === id);
-                if (!nd) { nd = { id: uid(), t: 'e', ref: id, x: Math.round(p.x) + i * 24, y: Math.round(p.y) + i * 24, w: TIPO.e.w, c: 2 }; D().nodes.push(nd); recem.add(nd.id); }
-                else if (!al) { nd.pai = null; nd.w = TIPO.e.w; nd.x = Math.round(p.x) + i * 24; nd.y = Math.round(p.y) + i * 24; recem.add(nd.id); }
+                if (!nd) { nd = { id: uid(), t: 'e', ref: id, x: pg(p.x) + i * 24, y: pg(p.y) + i * 24, w: TIPO.e.w, c: 2 }; D().nodes.push(nd); recem.add(nd.id); }
+                else if (!al) { nd.pai = null; nd.w = TIPO.e.w; nd.x = pg(p.x) + i * 24; nd.y = pg(p.y) + i * 24; recem.add(nd.id); }
             });
             ajustaNos(ids);
         });
@@ -1251,6 +1327,94 @@
         const n = [...pnSel].filter(id => findEtapa(id)).length; if (!n) return '';
         return `<div class="fp-bulk"><span>${n} etapa${n === 1 ? '' : 's'}</span><button type="button" data-pst="Não iniciado" title="Não iniciado" aria-label="Não iniciado"><i style="background:#94a3b8"></i></button><button type="button" data-pst="Em andamento" title="Em andamento" aria-label="Em andamento"><i style="background:#eab308"></i></button><button type="button" data-pst="Concluído" title="Concluído" aria-label="Concluído"><i style="background:#10b981"></i></button><button type="button" class="x" data-pclear="1" title="Limpar seleção (Esc)">✕ Limpar</button></div>`;
     };
+    const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    function camposBusca(n, R) {
+        const i = info(n, R), c = [{ k: 'título', t: i.txt || '' }];
+        if (n.t === 'n') c.push({ k: 'anotação', t: i.corpo || '' });
+        if (n.t === 'e') c.push({ k: 'descrição', t: descDe(n, R) });
+        anexosDe(n, R).forEach(f => c.push({ k: 'anexo', t: f.nome || '' }));
+        return c.filter(x => x.t);
+    }
+    function calculaBusca() {
+        busca.res = [];
+        const d = D(), q = busca.q.trim(); if (!d || !q) return;
+        const termos = norm(q).split(/\s+/).filter(Boolean), R = refs();
+        d.nodes.forEach(n => {
+            const campos = camposBusca(n, R);
+            if (!termos.every(t => campos.some(c => norm(c.t).includes(t)))) return;
+            busca.res.push({ id: n.id, score: campos[0] && termos.every(t => norm(campos[0].t).includes(t)) ? 0 : 1, campos, termos });
+        });
+        busca.res.sort((a, b) => { const na = nodeById(a.id), nb = nodeById(b.id); return a.score - b.score || na.y - nb.y || na.x - nb.x; });
+        if (busca.idx >= busca.res.length) busca.idx = 0;
+    }
+    function aplicaBusca() {
+        if (!view) return;
+        const ativa = !!busca.q.trim();
+        if (ativa) calculaBusca(); else busca.res = [];
+        view.classList.toggle('buscando', ativa);
+        const achados = new Set(busca.res.map(r => r.id)), contem = new Set();
+        if (ativa && D()) {
+            busca.res.forEach(r => { const n = nodeById(r.id); if (n && n.pai) contem.add(n.pai); });
+            D().nodes.filter(b => b.t === 'b').forEach(b => { if (dentro(b).some(x => achados.has(x.id))) contem.add(b.id); });
+        }
+        view.querySelectorAll('.fl-n').forEach(el => {
+            el.classList.toggle('achado', ativa && achados.has(el.dataset.id));
+            el.classList.toggle('contem', ativa && !achados.has(el.dataset.id) && contem.has(el.dataset.id));
+        });
+    }
+    function marcaTrechos(texto, termos) {
+        const orig = String(texto || ''); let nn = ''; const mapa = [];
+        for (let i = 0; i < orig.length; i++) { const c = norm(orig[i]); for (let k = 0; k < c.length; k++) { nn += c[k]; mapa.push(i); } }
+        const faixas = [];
+        termos.forEach(t => { let p = 0; while (t && (p = nn.indexOf(t, p)) >= 0) { faixas.push([mapa[p], mapa[p + t.length - 1] + 1]); p += t.length; } });
+        faixas.sort((a, b) => a[0] - b[0]);
+        let out = '', pos = 0;
+        faixas.forEach(([a, b]) => { if (b <= pos) return; const ini = Math.max(a, pos); out += escH(orig.slice(pos, ini)) + '<mark>' + escH(orig.slice(ini, b)) + '</mark>'; pos = b; });
+        return out + escH(orig.slice(pos));
+    }
+    function trecho(texto, termos) {
+        const t = String(texto || '').replace(/\s+/g, ' '), p = Math.max(0, norm(t).indexOf(termos[0])), ini = Math.max(0, p - 18);
+        return (ini ? '…' : '') + t.slice(ini, ini + 70) + (t.length > ini + 70 ? '…' : '');
+    }
+    function itemBusca(r, i) {
+        const n = nodeById(r.id); if (!n) return '';
+        const R = refs(), inf = info(n, R);
+        const ic = n.t === 'e' ? `<i class="fl-d" style="background:${ST_COR[inf.st] || '#94a3b8'};cursor:default;margin-top:2px"></i>` : n.t === 'a' ? fileIcon(inf.txt) : { p: '📁', s: '🗂', n: '🗒', b: '▭' }[n.t] || '';
+        const partes = [];
+        if (n.t === 'e') {
+            const pai = n.pai ? nodeById(n.pai) : null, o = n.ref ? R.E.get(n.ref) : null;
+            const ctx = pai ? info(pai, R).txt : o ? (o.s ? o.s.nome : o.p.nome) : '';
+            if (ctx) partes.push(escH(ctx)); if (inf.st) partes.push(escH(inf.st));
+        } else if (n.t === 's' && inf.sub) partes.push(escH(inf.sub));
+        else if (n.t === 'b') partes.push('bloco');
+        const outro = r.campos.slice(1).find(c => r.termos.some(t => norm(c.t).includes(t)));
+        if (outro) partes.push(`${escH(outro.k)}: ${marcaTrechos(trecho(outro.t, r.termos), r.termos)}`);
+        return `<div class="fl-qi${i === busca.idx ? ' on' : ''}" data-q="${n.id}" data-i="${i}"><span class="ic">${ic}</span><div><div class="t">${marcaTrechos(inf.txt, r.termos)}</div>${partes.length ? `<div class="s">${partes.join(' · ')}</div>` : ''}</div></div>`;
+    }
+    function desenhaLista() {
+        const box = $('fl-qr'); if (!box) return;
+        if (!busca.q.trim() || !busca.aberto) { box.style.display = 'none'; return; }
+        box.style.display = 'block';
+        box.innerHTML = `<div class="fl-qh">${busca.res.length ? `${busca.res.length} resultado${busca.res.length === 1 ? '' : 's'} · ↑↓ navega · Enter vai até o item · Esc limpa` : 'Nenhum resultado'}</div>${busca.res.slice(0, 40).map(itemBusca).join('')}`;
+    }
+    function limpaBusca() {
+        busca.q = ''; busca.res = []; busca.idx = 0; busca.aberto = false;
+        const q = $('fl-q'); if (q) q.value = '';
+        aplicaBusca(); desenhaLista();
+    }
+    function irParaNo(id) {
+        const d = D(), n = nodeById(id); if (!d || !n) return;
+        const pai = n.pai ? nodeById(n.pai) : null;
+        if (pai && pai.fechada) { pai.fechada = false; salvar(); render(); }
+        setSelIds([id]);
+        const v = d.view, r = view.getBoundingClientRect(), b = caixa(n);
+        v.z = Math.min(2, v.z < .6 ? .9 : v.z);
+        v.x = Math.round(r.width / 2 - (n.x + b.w / 2) * v.z); v.y = Math.round(r.height / 2 - (n.y + b.h / 2) * v.z);
+        world.classList.add('anim'); applyView(); salvar();
+        setTimeout(() => world.classList.remove('anim'), 520);
+        const el = elOf(n.id);
+        if (el) { el.classList.remove('piscando'); void el.offsetWidth; el.classList.add('piscando'); setTimeout(() => el.classList.remove('piscando'), 1700); }
+    }
     function editarReal() {
         const n = selNode(), f = n && n.ref && n.t !== 'a' ? { k: n.t, id: n.ref } : pn.foco;
         if (!f) return toast('Selecione um item do mapa que venha de um projeto.', 'warning');
@@ -1310,7 +1474,7 @@
             return startDragEtapas(ev, n, jaEstava);
         }
         if (!(sel && sel.k === 'm' && grupo.has(n.id))) { sel = { k: 'n', id: n.id }; markSel(); }
-        const alvoEd = ev.target.closest('.fl-ds') ? 'desc' : ev.target.closest('.fl-t') ? 'nome' : null;
+        const alvoEd = ev.target.closest('.fl-ds') ? 'desc' : ev.target.closest('.fl-nb') ? 'corpo' : ev.target.closest('.fl-t') ? 'nome' : null;
         const soEtapas = sel.k === 'm' && idsSel().every(id => { const x = nodeById(id); return x && x.t === 'e'; });
         if (act === 'port') startLink(ev, n); else if (act === 'resize') startResize(ev, n); else if (sel.k === 'm') (soEtapas ? startDragEtapas(ev, n, true) : startDragGrupo(ev, n)); else startDrag(ev, n, alvoEd);
     }
@@ -1341,9 +1505,10 @@
         dragAtivo = true;
         track(ev, (dx, dy, e) => {
             const z = D().view.z; if (Math.abs(dx) + Math.abs(dy) > 3) mexeu = true; if (!mexeu) return;
+            const rf = orig.find(o => o[0] === n) || orig[0], dd = deltaGrade(rf[1], rf[2], dx / z, dy / z);
             if (!solto) { solto = true; desprendeLote(lista); }
             orig.forEach(([g, x, y]) => {
-                g.x = Math.round(x + dx / z); g.y = Math.round(y + dy / z);
+                g.x = Math.round(x + dd.x); g.y = Math.round(y + dd.y);
                 const el = elOf(g.id); if (el) { el.style.left = g.x + 'px'; el.style.top = g.y + 'px'; el.classList.add('arrastando'); }
             });
             drawEdges();
@@ -1391,9 +1556,10 @@
         dragAtivo = true;
         track(ev, (dx, dy) => {
             const z = D().view.z; if (Math.abs(dx) + Math.abs(dy) > 3) mexeu = true; if (!mexeu) return;
+            const rf = orig.find(o => o[0] === n) || orig[0], dd = deltaGrade(rf[1], rf[2], dx / z, dy / z);
             if (!solto) { solto = true; if (!dedicado()) grupo.forEach(id => { const g = nodeById(id); if (g && g.pai && !todos.has(g.pai)) desprende(g); }); }
             orig.forEach(([g, x, y]) => {
-                g.x = Math.round(x + dx / z); g.y = Math.round(y + dy / z);
+                g.x = Math.round(x + dd.x); g.y = Math.round(y + dd.y);
                 const el = elOf(g.id); if (el) { el.style.left = g.x + 'px'; el.style.top = g.y + 'px'; el.classList.add('arrastando'); }
             });
             drawEdges();
@@ -1416,9 +1582,10 @@
         dragAtivo = true;
         track(ev, (dx, dy, e) => {
             const z = D().view.z; if (Math.abs(dx) + Math.abs(dy) > 3) mexeu = true; if (!mexeu) return;
+            const rf = orig.find(o => o[0] === n) || orig[0], dd = deltaGrade(rf[1], rf[2], dx / z, dy / z);
             if (n.pai && !solto) { solto = true; desprende(n); }
             orig.forEach(([g, x, y]) => {
-                g.x = Math.round(x + dx / z); g.y = Math.round(y + dy / z);
+                g.x = Math.round(x + dd.x); g.y = Math.round(y + dd.y);
                 const el = elOf(g.id); if (el) { el.style.left = g.x + 'px'; el.style.top = g.y + 'px'; el.classList.add('arrastando'); }
             });
             drawEdges();
@@ -1437,8 +1604,9 @@
         const el0 = elOf(n.id), w = n.w, h = n.h || (el0 ? el0.offsetHeight : 120), comAltura = n.t === 'b' || n.t === 'a' || n.t === 'n';
         const minW = n.t === 'b' || n.t === 's' ? 200 : 120, minH = n.t === 'b' ? 120 : 70;
         track(ev, (dx, dy) => {
-            const z = D().view.z; n.w = Math.max(minW, Math.round(w + dx / z));
-            if (comAltura) n.h = Math.max(minH, Math.round(h + dy / z));
+            const z = D().view.z, g = gradeOn();
+            n.w = Math.max(minW, g ? snapG(n.x + w + dx / z) - n.x : Math.round(w + dx / z));
+            if (comAltura) n.h = Math.max(minH, g ? snapG(n.y + h + dy / z) - n.y : Math.round(h + dy / z));
             const el = elOf(n.id); if (!el) return;
             el.style.width = n.w + 'px'; if (comAltura) el.style.height = n.h + 'px';
             if (n.t === 's') kids(n).forEach(k => { const ke = elOf(k.id); if (ke) ke.style.width = (n.w - 24) + 'px'; });
@@ -1464,26 +1632,27 @@
     function onDbl(ev) {
         const g = ev.target.closest('[data-edge]');
         if (g) { sel = { k: 'g', id: g.dataset.edge }; markSel(); return alternarDep(); }
-        const nEl = ev.target.closest('.fl-n'); if (!nEl || ev.target.closest('.fl-pj') || editing || ev.target.closest('.fl-t, .fl-ds')) return;
+        const nEl = ev.target.closest('.fl-n'); if (!nEl || ev.target.closest('.fl-pj') || editing || ev.target.closest('.fl-t, .fl-ds, .fl-nb')) return;
         const n = nodeById(nEl.dataset.id); if (!n) return;
         if (n.t === 'a') return abrirAnexo(n.ref);
-        if (!n.ref) return editar(n.id);
+        if (!n.ref) return editar(n.id, n.t === 'n' ? 'corpo' : undefined);
         pn.aberto = true; pn.foco = { k: n.t, id: n.ref }; desenhaPainel(); updToolbar();
     }
     const textoDe = e => String(e.innerText ?? e.textContent ?? '').trim();
     function editar(id, campo) {
-        const n = nodeById(id), desc = campo === 'desc', el = elOf(id)?.querySelector(desc ? '.fl-ds' : '.fl-t'); if (!n || !el) return;
+        const n = nodeById(id); if (!n) return;
+        const desc = campo === 'desc', corpo = campo === 'corpo' && n.t === 'n';
+        const el = elOf(id)?.querySelector(desc ? '.fl-ds' : corpo ? '.fl-nb' : '.fl-t'); if (!el) return;
         const real = !!n.ref && ['p', 's', 'e', 'a'].includes(n.t);
         if (real && n.t !== 'a' && !currentUserCanEdit) { descEdit = null; return toast('Você não tem permissão para editar itens do projeto.', 'warning'); }
         if (real && info(n, refs()).gone) return;
-        if (n.t === 'n' && !desc) el.textContent = n.txt || '';
+        if (n.t === 'n' && !desc) el.textContent = corpo ? (n.txt || '') : (n.titulo || 'Anotação');
         const antes = textoDe(el);
         editing = true; el.contentEditable = 'true'; el.focus(); document.getSelection().selectAllChildren(el);
         let cancelou = false;
-        const nota = n.t === 'n' && !desc;
         el.onpaste = e => { e.preventDefault(); document.execCommand('insertText', false, ((e.clipboardData || window.clipboardData).getData('text')) || ''); };
         el.onkeydown = e => {
-            if (e.key === 'Enter' && (!nota || e.ctrlKey || e.metaKey)) { e.preventDefault(); el.blur(); }
+            if (e.key === 'Enter' && (!corpo || e.ctrlKey || e.metaKey)) { e.preventDefault(); el.blur(); }
             if (e.key === 'Escape') { cancelou = true; el.blur(); }
         };
         el.onblur = () => {
@@ -1495,8 +1664,14 @@
                 if (real) { render(); return salvarDescricao(n, v); }
                 n.desc = v; salvar(); return render();
             }
+            if (corpo) {
+                const nova = notasNovas.has(n.id); notasNovas.delete(n.id);
+                if (v !== null) n.txt = v;
+                if (!n.txt && nova) return descarta(n);
+                salvar(); return render();
+            }
             const nome = v === null ? '' : v;
-            if (nota && !nome && !n.txt) return descarta(n);
+            if (n.t === 'n') { notasNovas.delete(n.id); if (nome) { n.titulo = nome; salvar(); } return render(); }
             if (n.real) { if (nome) { n.txt = nome; render(); efetivar(n); } else descarta(n); return; }
             if (real) { render(); if (nome && nome !== antes) renomearReal(n, nome); return; }
             if (nome) { n.txt = nome; salvar(); }
@@ -1517,13 +1692,14 @@
     document.addEventListener('keydown', ev => {
         if (!root || root.offsetParent === null || !D() || editing) return;
         if (ev.target.closest('input:not([type=checkbox]), textarea, select, [contenteditable=true]') || !$('modal-ov').classList.contains('hidden')) return;
+        if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'f') { ev.preventDefault(); $('fl-q').focus(); $('fl-q').select(); return; }
         if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && !ev.shiftKey) { ev.preventDefault(); desfazer(); return; }
         if ((ev.ctrlKey || ev.metaKey) && (ev.key.toLowerCase() === 'y' || (ev.key.toLowerCase() === 'z' && ev.shiftKey))) { ev.preventDefault(); refazer(); return; }
         if (ev.code === 'Space') { if (ev.target.closest('button, a')) return; ev.preventDefault(); if (!espaco) { espaco = true; atualizaMao(); } return; }
         if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'a') { ev.preventDefault(); setSelIds(D().nodes.filter(n => !oculto(n)).map(n => n.id)); }
         else if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); remover(); }
         else if (ev.key === 'Tab' && selNode()) { ev.preventDefault(); filho(); }
-        else if (ev.key === 'Escape') { sel = null; markSel(); if (pnSel.size) { pnSel.clear(); desenhaPainel(); } }
+        else if (ev.key === 'Escape') { sel = null; markSel(); if (pnSel.size) { pnSel.clear(); desenhaPainel(); } if (busca.q) limpaBusca(); }
     });
     document.addEventListener('keyup', ev => { if (ev.code === 'Space' && espaco) { espaco = false; atualizaMao(); } });
     window.addEventListener('blur', () => { if (espaco) { espaco = false; atualizaMao(); } });
@@ -1538,11 +1714,13 @@
             id: uid(), t, x: Math.round(c.x - w / 2) + j(), y: Math.round(c.y - 30) + j(), w,
             txt: { b: 'Novo bloco', s: 'Nova atividade', e: 'Nova etapa', n: '' }[t], c: { p: 0, s: 1, e: 2, n: 3, b: 6 }[t]
         }, t === 'b' ? { h: 240 } : {}, extra || {});
+        if (gradeOn() && !n.pai) { n.x = snapG(n.x); n.y = snapG(n.y); }
         if (dedicado() && (t === 's' || t === 'e') && !n.ref) n.real = 1;
         D().nodes.push(n); recem.add(n.id);
         if (paiId) D().edges.push({ id: uid(), a: paiId, b: n.id });
         sel = { k: 'n', id: n.id }; salvar(); render();
-        if (t !== 'p' && !n.ref) editar(n.id);
+        if (t === 'n') notasNovas.add(n.id);
+        if (t !== 'p' && !n.ref) editar(n.id, t === 'n' ? 'corpo' : undefined);
         return n;
     }
     function filho() {
@@ -1656,7 +1834,7 @@
         if (!ck.length) return toast('Marque pelo menos um item.', 'warning');
         const R = refs(), tem = (k, id) => ck.some(x => x.k === k && x.id === id);
         const existe = (t, ref) => d.nodes.find(n => n.t === t && n.ref === ref);
-        const cria = (t, ref, x, y) => existe(t, ref) || (d.nodes.push({ id: uid(), t, ref, x, y, w: TIPO[t].w, c: { p: 0, s: 1, e: 2 }[t] }), d.nodes[d.nodes.length - 1]);
+        const cria = (t, ref, x, y) => existe(t, ref) || (d.nodes.push({ id: uid(), t, ref, x: gradeOn() ? snapG(x) : x, y: gradeOn() ? snapG(y) : y, w: TIPO[t].w, c: { p: 0, s: 1, e: 2 }[t] }), d.nodes[d.nodes.length - 1]);
         const X0 = d.nodes.length ? Math.min(...d.nodes.map(n => n.x)) : toWorld(view.getBoundingClientRect().left + 40, 0).x;
         let y = d.nodes.length ? Math.max(...d.nodes.map(n => n.y + ((n.t === 'b' || n.t === 's') && n.h ? n.h : 70))) + 70 : toWorld(0, view.getBoundingClientRect().top + 40).y;
         const LIN = 66;
@@ -1765,4 +1943,4 @@
     }
 
     window.Flow = { abrir, trocar, recarregar, novo, filho, cor, remover, zoom, ajustar, modalMapa, salvarMapa, excluirMapa, modalImportar, marcar, importar, modalBloco, blocoProjeto, alternarDep, irProjeto, mao, aba, projAnx, enviar, desanexar, desfazer, refazer, painel, foco, status, addAoMapa, abrirNoProjetos, editarReal, axProj, axEscolher, axEnviar, statusLote };
-})();
+})();   

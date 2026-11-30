@@ -5115,6 +5115,7 @@ function populaFiltroUsuariosLog() {
 
 // ─── MODAL ────────────────────────────────────────
 function abrirModal(title, body, buttons=[]) {
+    document.querySelector('#modal-ov .modal-box')?.classList.remove('modal-grande');
     document.getElementById('m-title').textContent = title;
     document.getElementById('m-body').innerHTML = body;
     document.getElementById('m-foot').innerHTML = buttons.map(b =>

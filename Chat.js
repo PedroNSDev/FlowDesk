@@ -60,7 +60,7 @@ const chatArq = new Map();
 let chatPkArq = null;
 let chatFixadas = [];
 const chatFixMsgs = new Map();
-let chatPinIdx = 0, chatPinsOk = null, chatMidia = [];
+let chatPinIdx = 0, chatPinsOk = null, chatMidia = [], chatMidiaAba = 'midia', chatMidiaFiltroEtapa = 'todas';
 const CHAT_MAX_FIXADAS = 5;
 const CHAT_MAX_ITENS = 10;
 const CHAT_MAX_BYTES = 25 * 1024 * 1024;
@@ -728,7 +728,10 @@ function chatPickerArquivoFiltrar() {
         ${f.visibilidade === 'privado' ? '<span class="badge b-rose">🔒 Privado</span>' : ''}
     </div>`).join('') : '<div class="chat-list-vazio">Nenhum anexo encontrado.</div>';
 }
-window.addEventListener('flowdesk:etapa-atualizada', () => { if (chatTabAberta() && chatAtivaId) renderChatMensagens(false); });
+window.addEventListener('flowdesk:etapa-atualizada', () => {
+    if (chatTabAberta() && chatAtivaId) renderChatMensagens(false);
+    if (chatMidiaAba === 'etapa' && document.getElementById('chat-midia-corpo')) chatRenderMidia('etapa');
+});
 window.addEventListener('fd:projetos', () => { if (chatTabAberta() && chatAtivaId) renderChatMensagens(false); });
 
 const chatPinsChave = id => `fd-chat-pins-${currentUser.id}-${id}`;
@@ -742,7 +745,7 @@ async function chatCarregarFixadas(id) {
         const { data, error } = await sb.from('chat_fixadas').select('mensagem_id, fixado_por, created_at').eq('conversa_id', id).order('created_at', { ascending: false });
         if (error) {
             chatPinsOk = false;
-            toast('Set State == False', 'warning');
+            toast('Mensagens fixadas ficam só neste navegador. Rode o SQL migracao_flowdesk.sql para compartilhar com o grupo.', 'warning');
         } else { chatPinsOk = true; lista = data || []; }
     }
     if (chatPinsOk === false) {
@@ -874,21 +877,48 @@ async function chatColetarMidia(id) {
 async function abrirChatMidia(aba) {
     if (!chatAtivaId) return;
     const id = chatAtivaId;
-    abrirModal('🖼 Mídia, arquivos e etapas', `<div class="chat-tabs" id="chat-midia-tabs"></div><div id="chat-midia-corpo"><div class="loading-c"><div class="spinner"></div></div></div>`, [{ label: 'Fechar', cls: 'btn-s', action: 'fecharModal()' }]);
+    abrirModal('🖼 Mídia, arquivos e etapas', `<div class="chat-midia-barra"><div class="chat-tabs" id="chat-midia-tabs"></div><div id="chat-midia-filtro"></div></div><div id="chat-midia-corpo"><div class="loading-c"><div class="spinner"></div></div></div>`, [{ label: 'Fechar', cls: 'btn-s', action: 'fecharModal()' }]);
+    document.querySelector('#modal-ov .modal-box')?.classList.add('modal-grande');
     chatMidia = await chatColetarMidia(id);
     if (chatAtivaId !== id || !document.getElementById('chat-midia-corpo')) return;
     chatRenderMidia(aba || 'midia');
 }
+
+const CHAT_FILTROS_ETAPA = [['todas', 'Todas'], ['abertas', 'Em aberto'], ['concluidas', 'Concluídas'], ['nao', 'Não iniciadas'], ['andamento', 'Em andamento']];
+function chatEtapaCorresponde(id, filtro) {
+    if (filtro === 'todas') return true;
+    const e = findEtapa(id);
+    if (!e) return false;
+    if (filtro === 'abertas') return e.status !== 'Concluído';
+    if (filtro === 'concluidas') return e.status === 'Concluído';
+    if (filtro === 'nao') return e.status === 'Não iniciado';
+    if (filtro === 'andamento') return e.status === 'Em andamento';
+    return true;
+}
+function chatFiltrarEtapas(v) { chatMidiaFiltroEtapa = v; chatRenderMidia('etapa'); }
 function chatRenderMidia(aba) {
-    const tabs = document.getElementById('chat-midia-tabs'), corpo = document.getElementById('chat-midia-corpo');
+    const tabs = document.getElementById('chat-midia-tabs'), corpo = document.getElementById('chat-midia-corpo'), filtro = document.getElementById('chat-midia-filtro');
     if (!tabs || !corpo) return;
+    chatMidiaAba = aba;
     const por = t => chatMidia.map((it, i) => ({ it, i })).filter(x => x.it.tipo === t);
     const defs = [['midia', 'Mídia'], ['arquivo', 'Arquivos'], ['etapa', 'Etapas']];
     tabs.innerHTML = defs.map(([k, rot]) => `<button type="button" class="chat-tab ${aba === k ? 'on' : ''}" onclick="chatRenderMidia('${k}')">${rot} <span>${por(k).length}</span></button>`).join('');
+    if (filtro) {
+        filtro.innerHTML = aba === 'etapa' && por('etapa').length
+            ? `<label class="chat-filtro"><span>Status</span><select class="fsel" aria-label="Filtrar as etapas por status" onchange="chatFiltrarEtapas(this.value)">${CHAT_FILTROS_ETAPA.map(([k, r]) => `<option value="${k}" ${chatMidiaFiltroEtapa === k ? 'selected' : ''}>${r}</option>`).join('')}</select></label>`
+            : '';
+    }
     const lista = por(aba);
     if (!lista.length) { corpo.innerHTML = `<div class="chat-list-vazio">${aba === 'midia' ? 'Nenhuma foto ou vídeo nesta conversa.' : aba === 'arquivo' ? 'Nenhum arquivo nesta conversa.' : 'Nenhuma etapa referenciada nesta conversa.'}</div>`; return; }
     const quem = it => it.uid === currentUser.id ? 'Você' : chatNomeUsuario(it.uid);
-    if (aba === 'etapa') { corpo.innerHTML = `<div class="chat-cards">${lista.map(({ it }) => chatCartaoEtapa(it.id)).join('')}</div>`; return; }
+    if (aba === 'etapa') {
+        const vis = lista.filter(({ it }) => chatEtapaCorresponde(it.id, chatMidiaFiltroEtapa));
+        const rotulo = (CHAT_FILTROS_ETAPA.find(([k]) => k === chatMidiaFiltroEtapa) || [])[1] || '';
+        corpo.innerHTML = vis.length
+            ? `<div class="chat-midia-cont">Mostrando ${vis.length} de ${lista.length} ${lista.length === 1 ? 'etapa' : 'etapas'}</div><div class="chat-cards grande">${vis.map(({ it }) => chatCartaoEtapa(it.id)).join('')}</div>`
+            : `<div class="chat-list-vazio">Nenhuma etapa encontrada com o filtro “${escH(rotulo)}”.</div>`;
+        return;
+    }
     if (aba === 'arquivo') {
         corpo.innerHTML = lista.map(({ it, i }) => `<div class="chat-pk" role="button" tabindex="0" onclick="chatMidiaAbrir(${i})" onkeydown="if(event.key==='Enter')chatMidiaAbrir(${i})">
             <span class="cc-ic">${fileIcon(it.nome)}</span>
