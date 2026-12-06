@@ -113,15 +113,6 @@
         .pd-item.danger:hover { background: rgba(255,92,122,.07); }
         .pd-sep { border: none; border-top: 1px solid var(--border); margin: 3px 0; }
 
-        .btn-back {
-            display: flex; align-items: center; gap: 6px;
-            padding: 7px 14px;
-            background: var(--surface2); border: 1px solid var(--border);
-            border-radius: 40px; color: var(--muted2);
-            font-family: var(--font); font-size: .79rem; font-weight: 600;
-            cursor: pointer; transition: .2s;
-        }
-        .btn-back:hover { border-color: var(--border-hover); color: var(--text); }
 
         /* ── PAGE ── */
         .page-wrap { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 48px 36px 80px; }
@@ -182,6 +173,40 @@
         .ws-card-create:hover .create-icon { background: rgba(99,120,255,.15); }
         .create-label { font-weight: 600; font-size: .84rem; }
         .create-sub { font-size: .73rem; }
+
+        .recent-section { margin-bottom: 40px; }
+        .rc-nav {
+            width: 30px; height: 30px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--surface2); border: 1px solid var(--border);
+            color: var(--muted2); font-size: 1.05rem; line-height: 1;
+            cursor: pointer; transition: .15s;
+        }
+        .rc-nav:hover:not(:disabled) { border-color: var(--border-hover); color: var(--text); background: var(--surface3); }
+        .rc-nav:disabled { opacity: .35; cursor: not-allowed; }
+        .rc-viewport {
+            overflow: hidden;
+            margin: -8px -6px -26px; padding: 8px 6px 26px;
+            touch-action: pan-y;
+            animation: fadeUp .4s .1s ease both;
+        }
+        .rc-track {
+            --pv: 1;
+            position: relative;
+            display: flex; gap: 14px;
+            transition: transform .4s cubic-bezier(.22,.8,.3,1);
+            will-change: transform;
+        }
+        .rc-track > .ws-card { flex: 0 0 calc((100% - (var(--pv) - 1) * 14px) / var(--pv)); min-width: 0; }
+        .rc-card { padding: 18px 18px 16px; }
+        .rc-card .wc-top { margin-bottom: 12px; }
+        .rc-card .wc-icon { width: 36px; height: 36px; font-size: 1rem; }
+        .rc-time { font-family: var(--mono); font-size: .66rem; color: var(--muted2); background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 2px 8px; white-space: nowrap; }
+        .rc-skel { height: 118px; border-radius: var(--r); background: linear-gradient(90deg, var(--surface) 0%, var(--surface2) 50%, var(--surface) 100%); background-size: 200% 100%; animation: skel 1.2s linear infinite; border: 1px solid var(--border); }
+        @keyframes skel { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+        .rc-dots { display: flex; justify-content: center; gap: 6px; margin-top: 14px; }
+        .rc-dot { width: 6px; height: 6px; border-radius: 6px; background: var(--surface3); border: none; padding: 0; cursor: pointer; transition: width .25s, background .25s; }
+        .rc-dot.active { width: 18px; background: var(--acc); }
 
         /* ── JOIN SECTION ── */
         .join-section {
@@ -281,7 +306,6 @@
 <nav class="navbar">
     <a class="nav-logo" href="#">Flow<span>Desk</span></a>
     <div class="nav-right">
-        <button class="btn-back" onclick="window.location.href='index.html'">← Voltar ao App</button>
         <div class="profile-wrap" id="profile-wrap">
             <button class="profile-btn" onclick="toggleProfile()">
                 <div class="profile-av" id="nav-av" style="background:#6378ff">??</div>
@@ -309,6 +333,20 @@
         <h1 class="hero-title">Bem-vindo de volta<span id="hero-name">,</span></h1>
         <p class="hero-sub">Selecione um workspace para continuar ou crie um novo.</p>
     </div>
+
+    <section class="recent-section hidden" id="recent-section">
+        <div class="section-hdr">
+            <span class="section-title">Recentes</span>
+            <div class="section-actions" id="rc-controls">
+                <button class="rc-nav" id="rc-prev" onclick="moverCarrossel(-1)" aria-label="Anterior">‹</button>
+                <button class="rc-nav" id="rc-next" onclick="moverCarrossel(1)" aria-label="Próximo">›</button>
+            </div>
+        </div>
+        <div class="rc-viewport" id="rc-viewport">
+            <div class="rc-track" id="rc-track"></div>
+        </div>
+        <div class="rc-dots" id="rc-dots"></div>
+    </section>
 
     <div class="section-hdr">
         <span class="section-title">Workspaces</span>
@@ -363,8 +401,142 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!user) { window.location.href='index.html'; return; }
     currentUser = user;
     renderNavProfile();
+    iniciarCarrossel();
     await carregarWorkspaces();
 });
+
+const RECENT_MAX = 5;
+const carrossel = { idx: 0, pv: 1, total: 0 };
+const recentKey = () => `fd-recent-ws-${currentUser.id}`;
+
+function lerRecentes() {
+    try { const l = JSON.parse(localStorage.getItem(recentKey()) || '[]'); return Array.isArray(l) ? l : []; }
+    catch { return []; }
+}
+
+function registrarRecente(wsId) {
+    if (!currentUser) return;
+    const lista = lerRecentes().filter(r => r.id !== wsId);
+    lista.unshift({ id: wsId, at: Date.now() });
+    try { localStorage.setItem(recentKey(), JSON.stringify(lista.slice(0, RECENT_MAX))); } catch {}
+}
+
+function tempoRelativo(ts) {
+    const s = Math.floor((Date.now() - ts) / 1000);
+    if (s < 60) return 'agora';
+    const m = Math.floor(s / 60);
+    if (m < 60) return `há ${m} min`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `há ${h} h`;
+    const d = Math.floor(h / 24);
+    if (d < 30) return `há ${d} d`;
+    return new Date(ts).toLocaleDateString('pt-BR');
+}
+
+async function carregarRecentes(wsIds) {
+    const sec = document.getElementById('recent-section');
+    if (!wsIds?.length) { sec.classList.add('hidden'); return; }
+    sec.classList.remove('hidden');
+
+    const track = document.getElementById('rc-track');
+    if (!track.children.length) {
+        track.innerHTML = Array.from({ length: 3 }, () => '<div class="ws-card rc-skel"></div>').join('');
+        atualizarCarrossel();
+    }
+
+    const membros = new Set(wsIds);
+    const historico = lerRecentes().filter(r => membros.has(r.id)).slice(0, RECENT_MAX);
+    let itens = [];
+
+    if (historico.length) {
+        const { data } = await sb.from('workspaces').select('id,nome,codigo,created_at')
+            .in('id', historico.map(r => r.id)).limit(RECENT_MAX);
+        const mapa = new Map((data || []).map(w => [w.id, w]));
+        itens = historico.filter(r => mapa.has(r.id)).map(r => ({ ...mapa.get(r.id), acessado: r.at }));
+    }
+
+    const faltam = RECENT_MAX - itens.length;
+    if (faltam > 0) {
+        const usados = new Set(itens.map(w => w.id));
+        const restantes = wsIds.filter(id => !usados.has(id));
+        if (restantes.length) {
+            const { data } = await sb.from('workspaces').select('id,nome,codigo,created_at')
+                .in('id', restantes).order('created_at', { ascending: false }).limit(faltam);
+            itens = itens.concat((data || []).map(w => ({ ...w, acessado: null })));
+        }
+    }
+
+    if (!itens.length) { sec.classList.add('hidden'); return; }
+
+    track.innerHTML = itens.map(renderRecentCard).join('');
+    carrossel.idx = 0;
+    atualizarCarrossel();
+}
+
+function renderRecentCard(ws) {
+    const color = wsColor(ws.nome);
+    const quando = ws.acessado
+        ? tempoRelativo(ws.acessado)
+        : 'criado ' + new Date(ws.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+    return `<div class="ws-card rc-card" onclick="entrarWorkspace(${ws.id})">
+        <div class="wc-top">
+            <div class="wc-icon" style="background:${color}22;border:1px solid ${color}33">🏢</div>
+            <span class="rc-time">${escH(quando)}</span>
+        </div>
+        <div class="wc-name">${escH(ws.nome)}</div>
+        <div class="wc-code"># ${escH(ws.codigo)}</div>
+    </div>`;
+}
+
+function porVisao(largura) {
+    if (largura >= 900) return 4;
+    if (largura >= 660) return 3;
+    if (largura >= 430) return 2;
+    return 1;
+}
+
+function atualizarCarrossel() {
+    const vp = document.getElementById('rc-viewport');
+    const track = document.getElementById('rc-track');
+    carrossel.total = track.children.length;
+    carrossel.pv = Math.max(1, Math.min(porVisao(vp.clientWidth), carrossel.total || 1));
+    track.style.setProperty('--pv', carrossel.pv);
+
+    const maxIdx = Math.max(0, carrossel.total - carrossel.pv);
+    carrossel.idx = Math.min(Math.max(0, carrossel.idx), maxIdx);
+    const alvo = track.children[carrossel.idx];
+    track.style.transform = `translateX(${alvo ? -alvo.offsetLeft : 0}px)`;
+
+    document.getElementById('rc-prev').disabled = carrossel.idx === 0;
+    document.getElementById('rc-next').disabled = carrossel.idx >= maxIdx;
+    document.getElementById('rc-controls').style.visibility = maxIdx > 0 ? 'visible' : 'hidden';
+
+    const dots = document.getElementById('rc-dots');
+    dots.style.display = maxIdx > 0 ? 'flex' : 'none';
+    dots.innerHTML = maxIdx > 0
+        ? Array.from({ length: maxIdx + 1 }, (_, i) =>
+            `<button class="rc-dot${i === carrossel.idx ? ' active' : ''}" aria-label="Ir para ${i + 1}" onclick="irPara(${i})"></button>`).join('')
+        : '';
+}
+
+function moverCarrossel(dir) { carrossel.idx += dir; atualizarCarrossel(); }
+function irPara(i) { carrossel.idx = i; atualizarCarrossel(); }
+
+function iniciarCarrossel() {
+    const vp = document.getElementById('rc-viewport');
+    if ('ResizeObserver' in window) new ResizeObserver(() => atualizarCarrossel()).observe(vp);
+    else window.addEventListener('resize', atualizarCarrossel);
+
+    let x0 = null, y0 = null;
+    vp.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    vp.addEventListener('touchend', e => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0;
+        const dy = e.changedTouches[0].clientY - y0;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) moverCarrossel(dx < 0 ? 1 : -1);
+        x0 = y0 = null;
+    }, { passive: true });
+}
 
 function renderNavProfile() {
     const av = document.getElementById('nav-av');
@@ -385,9 +557,10 @@ async function carregarWorkspaces() {
     el.innerHTML = '<div class="loading-c"><div class="spinner"></div><p style="margin-top:12px;font-size:.82rem">Carregando...</p></div>';
 
     const { data: memberships } = await sb.from('workspace_usuarios').select('workspace_id, role').eq('usuario_id', currentUser.id);
-    if (!memberships?.length) { el.innerHTML = renderEmpty(); return; }
+    if (!memberships?.length) { el.innerHTML = renderEmpty(); carregarRecentes([]); return; }
 
     const wsIds = memberships.map(m => m.workspace_id);
+    carregarRecentes(wsIds);
     const { data: wss } = await sb.from('workspaces').select('*').in('id', wsIds).order('created_at', { ascending: false });
     const { data: allMembers } = await sb.from('workspace_usuarios').select('workspace_id').in('workspace_id', wsIds);
 
@@ -443,6 +616,7 @@ function renderEmpty() {
 }
 
 async function entrarWorkspace(wsId) {
+    registrarRecente(wsId);
     const { data: ws } = await sb.from('workspaces').select('codigo').eq('id', wsId).single();
     if (ws) window.location.href = `workspace.html?codigo=${ws.codigo}`;
 }

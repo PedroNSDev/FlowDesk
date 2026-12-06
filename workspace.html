@@ -987,7 +987,7 @@
 </div>
 
 <!-- ═══════════ CONTRIBUTOR POPUP ═══════════ -->
-<div id="cpop-ov" class="cpop-ov hidden" onclick="if(event.target.id==='cpop-ov')fecharCpop()">
+<div id="cpop-ov" class="cpop-ov hidden">
     <div class="cpop-card">
         <div class="cpop-hdr">
             <div class="cpop-av" id="cpop-av"></div>
@@ -1006,7 +1006,7 @@
 
 <!-- MODAL -->
 <div id="drop-ov" class="drop-ov hidden">⬆️ Solte os arquivos para enviar</div>
-<div id="modal-ov" class="modal-ov hidden" onclick="if(event.target.id==='modal-ov')fecharModal()">
+<div id="modal-ov" class="modal-ov hidden">
     <div class="modal-box" onclick="event.stopPropagation()">
         <div class="m-hdr"><div class="m-title" id="m-title">—</div><button class="m-x" onclick="fecharModal()">✕</button></div>
         <div class="m-body" id="m-body"></div>
@@ -1894,6 +1894,7 @@ function msKey(ev, id) {
         msList(id);
         dd.querySelector('.hl')?.scrollIntoView({ block: 'nearest' });
     } else if (ev.key === 'Enter' || ev.key === ',') {
+        if (ev.key === 'Enter' && !inp.value.trim()) return;
         ev.preventDefault();
         if (ops[s.hl]) msAdd(id, ops[s.hl].id);
     } else if (ev.key === 'Backspace' && !inp.value && s.sel.length) {
@@ -2976,6 +2977,7 @@ function abrirModalEtapa(pId, sId, e=null, respInicial=null) {
     </select></div>`;
     const nome = e?.nome || '', desc = e?.descricao || '';
     const status = e?.status || 'Não iniciado', prio = e?.prioridade || 0, prazo = e?.prazo || '';
+    etapaModalCtx = { pId, sId, eId: e ? e.id : null };
     abrirModal(e ? '✏️ Editar Etapa' : '✅ Nova Etapa', `
         <div class="fg"><label class="fl">Nome</label><input id="m-enome" class="fi" value="${escH(nome)}" placeholder="Ex: Implementar tela..."/></div>
         <div class="fg"><label class="fl">Descrição</label><input id="m-edesc" class="fi" value="${escH(desc)}" placeholder="Critérios de aceite..."/></div>
@@ -2996,21 +2998,31 @@ function abrirModalEtapa(pId, sId, e=null, respInicial=null) {
         </select></div>
         ${anxHtml()}
         ${cdHtml()}
+        ${e ? '' : '<p class="fhint" style="margin-top:2px">⌨ Enter avança para o próximo campo · Shift+Enter (ou Shift+clique em “Criar”) cria a etapa e já abre outra.</p>'}
     `, e ? [
         { label: 'Salvar', cls: 'btn-p', action: `editarEtapaSave(${e.id})` },
         { label: 'Cancelar', cls: 'btn-s', action: 'fecharModal()' },
         { label: '🗑 Excluir', cls: 'btn-s', style: 'border-color:var(--danger);color:var(--danger);margin-right:auto', action: `deletarEtapa(${e.id})` }
     ] : [
-        { label: '+ Criar', cls: 'btn-p', action: `criarEtapa(${pId}, ${sId})` },
+        { label: '+ Criar', cls: 'btn-p', action: `criarEtapa(${pId}, ${sId}, event.shiftKey)` },
         { label: 'Cancelar', cls: 'btn-s', action: 'fecharModal()' }
     ]);
     msInit('eresp', e ? etapaRespIds(e) : (respInicial || [currentUser.id]));
     anxInit(pId, e ? anxIdsDe(e) : []);
     cdInit(pId, 'etapa', e ? e.id : null);
+    setTimeout(() => document.getElementById('m-enome')?.focus(), 40);
 }
 
 
-async function criarEtapa(pId, sId) {
+let etapaModalCtx = null, etapaCriando = false;
+
+async function criarEtapa(pId, sId, outra) {
+    if (etapaCriando) return;
+    etapaCriando = true;
+    try { await criarEtapaImpl(pId, sId, outra === true); } finally { etapaCriando = false; }
+}
+
+async function criarEtapaImpl(pId, sId, outra) {
     const nome = document.getElementById('m-enome')?.value?.trim();
     const desc = document.getElementById('m-edesc')?.value?.trim() || '';
     const resps = msGet('eresp');
@@ -3032,8 +3044,12 @@ async function criarEtapa(pId, sId) {
     if (r.error) toast('Etapa criada, mas os responsáveis não foram salvos: ' + r.error.message, 'warning');
     await anxSalvar('e', data.id);
     await cdSalvar('etapa', data.id);
-    await addLog('create','etapa',null,{nome}); fecharModal(); toast(`Etapa "${nome}" criada!`); await renderizarProjetos();
+    await addLog('create','etapa',null,{nome});
+    if (!outra) fecharModal();
+    toast(`Etapa "${nome}" criada!`);
+    await renderizarProjetos();
     if (cpopUserId != null && !document.getElementById('cpop-ov').classList.contains('hidden')) await verContribuidor(cpopUserId);
+    if (outra) abrirModalEtapa(pId, sId, null, resps);
 }
 
 function editarEtapa(eId) {
@@ -5130,6 +5146,38 @@ function fecharModal() {
 document.addEventListener('keydown', ev => {
     if (ev.key === 'Escape' && !document.getElementById('modal-ov').classList.contains('hidden')) fecharModal();
 });
+function etapaModalCampos() {
+    return [...document.querySelectorAll('#m-body input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([disabled]), #m-body select:not([disabled]), #m-body textarea:not([disabled])')]
+        .filter(el => el.offsetParent !== null);
+}
+function etapaModalProximo(alvo) {
+    const campos = etapaModalCampos();
+    const i = campos.indexOf(alvo);
+    const prox = i >= 0 ? campos[i + 1] : null;
+    if (!prox) { document.querySelector('#m-foot .btn-p')?.focus(); return; }
+    prox.focus();
+    if (prox.tagName === 'INPUT' && prox.type !== 'date') prox.select();
+}
+document.addEventListener('keydown', ev => {
+    if (ev.key !== 'Enter' || ev.defaultPrevented || ev.isComposing || !etapaModalCtx) return;
+    const ov = document.getElementById('modal-ov');
+    if (ov.classList.contains('hidden') || !document.getElementById('m-enome')) return;
+    const alvo = ev.target;
+    const fora = alvo === document.body || alvo === document.documentElement;
+    if (!fora && !ov.contains(alvo)) return;
+    if (['BUTTON', 'TEXTAREA', 'A'].includes(alvo.tagName)) return;
+    ev.preventDefault();
+    if (ev.shiftKey) {
+        if (etapaModalCtx.eId != null) editarEtapaSave(etapaModalCtx.eId);
+        else criarEtapa(etapaModalCtx.pId, etapaModalCtx.sId, true);
+        return;
+    }
+    if (fora) etapaModalCampos()[0]?.focus();
+    else etapaModalProximo(alvo);
+});
+['click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend'].forEach(tipo => document.addEventListener(tipo, ev => {
+    if (ev.target.id === 'modal-ov' || ev.target.id === 'cpop-ov') ev.stopPropagation();
+}, true));
 
 // ─── TOAST ────────────────────────────────────────────────────────────────
 function toast(msg, type='success') {

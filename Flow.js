@@ -5,7 +5,8 @@
     const TIPO = { p: { ic: '📁', w: 220 }, s: { ic: '🗂', w: 250 }, e: { ic: '', w: 200 }, n: { ic: '', w: 190 }, b: { ic: '', w: 360 }, a: { ic: '📎', w: 200 } };
     const ST_COR = { 'Não iniciado': '#94a3b8', 'Em andamento': '#eab308', 'Concluído': '#10b981' };
     const SVGNS = 'http://www.w3.org/2000/svg';
-    const SH = 54, KH = 40, GAP = 6, ANX = 26, DESC = 20;
+    const SH = 54, KH = 40, GAP = 6, ANX = 26, DESC = 20, CH = 26, CW = 170, SBW = 10;
+    const HMIN_S = SH + KH + 2 * GAP, QS = ['Não iniciado', 'Em andamento', 'Concluído'];
 
     let root = null, view = null, world = null, layB = null, layN = null, svg = null;
     let mapas = [], atual = null, sel = null, editing = false, saveT = null, semTabela = false;
@@ -16,7 +17,7 @@
     const pilha = { des: [], ref: [] };
     let dragAtivo = false, Rult = null, modoMarcar = false, descEdit = null;
     let busca = { q: '', res: [], idx: 0, aberto: false };
-    const recem = new Set(), arqCache = {}, carregandoArq = new Set(), notasNovas = new Set();
+    const recem = new Set(), arqCache = {}, carregandoArq = new Set(), notasNovas = new Set(), lay = new Map(), scrollDe = new Map();
 
     const uid = () => Math.random().toString(36).slice(2, 9);
     const D = () => atual && atual.dados;
@@ -28,7 +29,7 @@
     const idsSel = () => (sel && sel.k === 'm' ? [...grupo] : sel && sel.k === 'n' ? [sel.id] : []);
     function setSelIds(ids) {
         const l = [...ids].filter(id => nodeById(id));
-        if (l.length > 1 && l.some(id => nodeById(id).t === 'e')) modoMarcar = true;
+        if (l.length > 1 && l.some(id => ['e', 's'].includes(nodeById(id).t))) modoMarcar = true;
         grupo = new Set(l.length > 1 ? l : []);
         sel = !l.length ? null : l.length === 1 ? { k: 'n', id: l[0] } : { k: 'm' };
         markSel();
@@ -181,9 +182,11 @@
         .fl-panel .fp-grip{flex:none;cursor:grab;color:#94a3b8;font-size:.8rem;letter-spacing:-2px;margin-top:1px;user-select:none}
         .fl-panel .fp-c{flex:1;min-width:0}
         .fl-panel .fp-ds{font:500 .7rem var(--font);color:var(--muted);cursor:text;overflow-wrap:anywhere;margin-top:1px}
-        .fl-panel .fp-ds:empty{display:none}
-        .fl-panel .fp-row:hover .fp-ds:empty{display:block;min-height:14px}
-        .fl-panel .fp-row:hover .fp-ds:empty::before{content:'＋ descrição';color:#94a3b8}
+        .fl-panel .fp-ds{min-height:14px;line-height:1.3}
+        .fl-panel .fp-ds:empty{display:block}
+        .fl-panel .fp-ds:empty::before{content:'＋ descrição';color:#94a3b8}
+        .fl-panel .fp-ds:empty:hover::before{color:var(--acc)}
+        .fl-panel .fp-ds[contenteditable=true]:empty::before{content:''}
         .fl-panel .fp-ds[contenteditable=true]{outline:2px solid var(--acc);border-radius:4px;background:#fff;color:var(--text);padding:1px 4px;user-select:text;display:block}
         .fl-panel .fp-ds.fp-big{display:block;font-size:.8rem;min-height:18px;margin:2px 0 8px}
         .fl-panel .fp-ds.fp-big:empty::before{content:'＋ Adicionar descrição';color:#94a3b8}
@@ -230,9 +233,26 @@
         .fl-sw input:checked{background:var(--acc)}
         .fl-sw input:checked::after{transform:translateX(14px)}
         .fl-sw:has(input:checked){color:var(--acc)}
+        .fl-n.fl-n-b{pointer-events:none}
+        .fl-n.fl-n-b .fl-bh,.fl-n.fl-n-b .fl-rs,.fl-n.fl-n-b .fl-port,.fl-n.fl-n-b .fl-pj{pointer-events:auto}
+        .fl-n.fl-n-b .fl-bh{background:color-mix(in srgb,var(--c) 18%,#fff);border-bottom:1px solid color-mix(in srgb,var(--c) 40%,#fff);border-radius:13px 13px 0 0;cursor:grab;box-shadow:0 1px 3px rgba(15,23,42,.1);position:relative;z-index:1}
+        .fl-n.fl-n-b .fl-bh .fl-t{cursor:text;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .fl-n.fl-n-b .fl-port{top:21px;right:-8px;margin-top:-6px}
+        .fl-view.marcando .fl-n-s{cursor:pointer}
+        .fl-view.marcando .fl-n-s:not(.sel) .fl-d{box-shadow:0 0 0 2px rgba(15,23,42,.35)}
+        .fl-n-s .fl-hd .fl-d{margin:3px 7px 0 0}
+        .fl-vp{position:absolute;left:0;right:0;top:${SH}px;bottom:0;overflow:hidden;pointer-events:none;border-radius:0 0 9px 9px}
+        .fl-col{position:absolute;box-sizing:border-box;border-radius:10px;border-top:3px solid var(--cc);background:color-mix(in srgb,var(--cc) 9%,#f1f5f9)}
+        .fl-colh{display:flex;align-items:center;gap:6px;padding:3px 8px;font:700 .64rem var(--font);color:#334155;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+        .fl-colh i{width:8px;height:8px;border-radius:50%;background:var(--cc);display:inline-block;flex:none}
+        .fl-colh b{margin-left:auto;background:rgba(15,23,42,.09);border-radius:999px;padding:0 7px;font-weight:700}
+        .fl-sb{position:absolute;right:3px;width:7px;border-radius:4px;background:rgba(15,23,42,.07);cursor:pointer;z-index:2}
+        .fl-sbt{position:absolute;left:0;right:0;border-radius:4px;background:rgba(15,23,42,.38);cursor:grab}
+        .fl-sbt:hover{background:rgba(15,23,42,.58)}
+        .fl-mode{position:absolute;right:82px;top:8px;max-width:84px;font:700 .64rem var(--font);color:var(--c);background:var(--surface);border:1px solid var(--c);border-radius:999px;padding:1px 3px;cursor:pointer}
         .fl-add{position:absolute;right:10px;top:9px;border:1px solid var(--c);background:var(--surface);color:var(--c);border-radius:20px;padding:1px 9px;font:700 .68rem var(--font);cursor:pointer}
         .fl-add:hover{background:var(--c);color:#fff}
-        .fl-hd .fl-row{padding-right:74px}
+        .fl-hd .fl-row{padding-right:152px}
         .fl-imp{max-height:52vh;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:6px 10px}
         .fl-imp summary{cursor:pointer;padding:5px 0;font-weight:700}
         .fl-i1{margin-left:22px;padding:2px 0}.fl-i2{margin-left:24px;font-size:.84rem}
@@ -278,8 +298,14 @@
         </div><div class="fl-panel hidden" id="fl-panel"></div></div>`;
         view = $('fl-view'); world = $('fl-world'); layB = $('fl-lb'); layN = $('fl-ln'); svg = $('fl-svg');
         view.addEventListener('pointerdown', onDown);
-        view.addEventListener('mousedown', ev => { if (!ev.target.closest('[contenteditable=true]')) ev.preventDefault(); });
+        view.addEventListener('mousedown', ev => { if (!ev.target.closest('[contenteditable=true], select, option')) ev.preventDefault(); });
         view.addEventListener('dblclick', onDbl);
+        view.addEventListener('change', ev => {
+            const sl = ev.target.closest && ev.target.closest('.fl-mode'); if (!sl) return;
+            const n = nodeById(sl.closest('.fl-n').dataset.id); if (!n) return;
+            if (sl.value === 'quadro') n.modo = 'quadro'; else delete n.modo;
+            scrollDe.delete(n.id); salvar(); render();
+        });
         view.addEventListener('contextmenu', abreMenu);
         const qi = $('fl-q'), qr = $('fl-qr');
         qi.addEventListener('input', () => { busca.q = qi.value; busca.idx = 0; busca.aberto = !!qi.value.trim(); aplicaBusca(); desenhaLista(); });
@@ -312,6 +338,7 @@
         view.addEventListener('click', onClick);
         view.addEventListener('wheel', ev => {
             if (!D()) return; ev.preventDefault();
+            if (!ev.ctrlKey && !ev.metaKey) { const sa = atividadeRolavel(toWorld(ev.clientX, ev.clientY)); if (sa) { rolarPara(sa, (scrollDe.get(sa.id) || 0) + ev.deltaY / D().view.z); return; } }
             const r = view.getBoundingClientRect();
             zoomEm(ev.clientX - r.left, ev.clientY - r.top, D().view.z * (ev.deltaY < 0 ? 1.1 : 1 / 1.1));
         }, { passive: false });
@@ -430,7 +457,7 @@
         if (r.error || !r.data) { toast('Não consegui abrir o mapa.', 'error'); return; }
         const m = r.data, d = m.dados || {};
         m.dados = { v: 1, view: d.view || { x: 60, y: 60, z: 1 }, nodes: d.nodes || [], edges: d.edges || [], grade: !!d.grade };
-        atual = m; sel = null;
+        atual = m; sel = null; scrollDe.clear(); lay.clear();
         try { localStorage.setItem('fd-flow-' + currentWorkspace.id, String(id)); } catch (e) { }
         view.querySelector('.fl-vazio')?.remove();
         $('fl-bar').classList.remove('hidden'); world.classList.remove('hidden'); $('fl-qw').style.display = ''; limpaBusca();
@@ -563,7 +590,7 @@
         const st = `left:${n.x}px;top:${n.y}px;width:${n.w}px;${altura}--c:${n.t === 'e' ? (ST_COR[i.st] || ST_COR['Não iniciado']) : COR[n.c || 0]}`;
         if (n.t === 'b') {
             const pj = n.proj && R.P.get(n.proj);
-            return `<div class="${cls}" data-id="${n.id}" style="${st}"><div class="fl-bh"><span class="fl-t">${escH(i.txt)}</span>${pj ? `<button class="fl-pj" data-act="proj" title="Abrir o projeto criado a partir deste bloco">📁 ${escH(pj.nome)}</button>` : ''}</div><i class="fl-rs" data-act="resize"></i></div>`;
+            return `<div class="${cls}" data-id="${n.id}" style="${st}"><div class="fl-bh"><span class="fl-t">${escH(i.txt)}</span>${pj ? `<button class="fl-pj" data-act="proj" title="Abrir o projeto criado a partir deste bloco">📁 ${escH(pj.nome)}</button>` : ''}</div><i class="fl-rs" data-act="resize"></i><i class="fl-port" data-act="port" title="Arraste até outro bloco ou item para ligar"></i></div>`;
         }
         const ic = i.ic ? `<span>${i.ic}</span>` : n.t === 'e' ? `<i class="fl-d" data-act="chk" title="Marcar etapa (selecionar várias)" style="background:${ST_COR[i.st] || '#94a3b8'}"></i>` : (TIPO[n.t].ic ? `<span>${TIPO[n.t].ic}</span>` : '');
         const porta = '<i class="fl-port" data-act="port" title="Arraste até outro nó para ligar"></i>';
@@ -572,7 +599,7 @@
         if (n.t === 's') {
             const nk = kids(n).length, fechada = !!n.fechada;
             const sub = i.sub ? `<div class="fl-s">${escH(i.sub)}</div>` : fechada ? `<div class="fl-s">${nk} etapa${nk === 1 ? '' : 's'}</div>` : '';
-            return `<div class="${cls}" data-id="${n.id}" style="${st}"><div class="fl-hd"><div class="fl-row"><button type="button" class="fl-tg" data-act="toggle" title="${fechada ? 'Expandir' : 'Recolher'}">${fechada ? '▸' : '▾'}</button>${ic}<span class="fl-t" title="${escH(i.txt)}">${escH(i.txt)}</span></div>${sub}<button class="fl-add" data-act="addkid" title="Adicionar etapa a esta atividade">＋ Etapa</button></div>${!nk && !fechada ? `<div class="fl-slot" style="top:${SH}px">Solte etapas aqui</div>` : ''}${alca}${porta}${selos(n, R)}</div>`;
+            return `<div class="${cls}" data-id="${n.id}" style="${st}"><div class="fl-hd"><div class="fl-row"><button type="button" class="fl-tg" data-act="toggle" title="${fechada ? 'Expandir' : 'Recolher'}">${fechada ? '▸' : '▾'}</button><i class="fl-d" data-act="chk" title="Marcar atividade (selecionar várias)" style="background:var(--c)"></i><span class="fl-t" title="${escH(i.txt)}">${escH(i.txt)}</span></div>${sub}<select class="fl-mode" data-act="modo" title="Como mostrar as etapas desta atividade"><option value="lista"${n.modo === 'quadro' ? '' : ' selected'}>☰ Lista</option><option value="quadro"${n.modo === 'quadro' ? ' selected' : ''}>▥ Quadro</option></select><button class="fl-add" data-act="addkid" title="Adicionar etapa a esta atividade">＋ Etapa</button></div><div class="fl-vp"></div>${!nk && !fechada && n.modo !== 'quadro' ? `<div class="fl-slot" style="top:${SH}px">Solte etapas aqui</div>` : ''}<div class="fl-sb" data-act="sbt" style="top:${SH + 4}px;bottom:8px;display:none"><div class="fl-sbt" data-act="sb"></div></div>${alca}${porta}${selos(n, R)}</div>`;
         }
         const thumb = i.thumb ? `<img class="fl-th" src="${escH(i.thumb)}" alt="" draggable="false" ${n.h ? 'style="height:auto;flex:1;min-height:40px" ' : ''}onerror="this.style.display='none'">` : '';
         return `<div class="${cls}" data-id="${n.id}" style="${st}"><div class="fl-row">${ic}<span class="fl-t" title="${escH(i.txt)}">${escH(i.txt)}</span></div>${i.sub ? `<div class="fl-s">${escH(i.sub)}</div>` : ''}${descHtml(n, R)}${thumb}${chipsNo(n, R)}${alca}${porta}${selos(n, R)}</div>`;
@@ -596,6 +623,7 @@
         const livres = d.nodes.filter(n => n.t !== 'b' && !n.pai), presas = d.nodes.filter(n => n.t !== 'b' && n.pai && !oculto(n));
         layB.innerHTML = d.nodes.filter(n => n.t === 'b').sort((a, b) => b.w * b.h - a.w * a.h).map(n => nodeHtml(n, R)).join('');
         layN.innerHTML = livres.concat(presas).map(n => nodeHtml(n, R)).join('');
+        d.nodes.filter(n => n.t === 's').forEach(pintaAtividade);
         if (!dragAtivo && prof < 3 && normalizar()) { salvar(); return render(prof + 1); }
         drawEdges(); updToolbar();
         aplicaBusca(); if (busca.aberto) desenhaLista();
@@ -625,9 +653,14 @@
         const ed = $('fl-edit'); if (ed) { const on = !!(n && n.ref && n.t !== 'a') || (pn.aberto && !!pn.foco); ed.disabled = !on; ed.style.opacity = on ? 1 : .45; }
         const bulk = $('fl-bulk');
         if (bulk) {
-            const ne = etapasSel().length;
-            bulk.style.display = ne >= 2 || (modoMarcar && ne >= 1) ? 'flex' : 'none';
-            $('fl-bulk-n').textContent = `${ne} etapa${ne === 1 ? '' : 's'}`;
+            const ids = idsSel(), ne = etapasSel().length, na = ids.map(nodeById).filter(x => x && x.t === 's').length, no = ids.length - ne - na;
+            bulk.style.display = (modoMarcar && ids.length >= 1) || ne >= 2 ? 'flex' : 'none';
+            const partes = [];
+            if (ne) partes.push(`${ne} etapa${ne === 1 ? '' : 's'}`);
+            if (na) partes.push(`${na} atividade${na === 1 ? '' : 's'}`);
+            if (no > 0) partes.push(`${no} outro${no === 1 ? '' : 's'}`);
+            $('fl-bulk-n').textContent = partes.join(' · ');
+            bulk.querySelectorAll('[data-st]').forEach(b => { b.style.display = ne ? '' : 'none'; });
         }
         view.classList.toggle('marcando', modoMarcar);
         const mao = $('fl-mao'); if (mao) { mao.classList.toggle('btn-p', modoMao); mao.classList.toggle('btn-s', !modoMao); }
@@ -753,7 +786,7 @@
         g.style.cssText = `left:${x1}px;top:${y1}px;width:${x2 - x1}px;height:${y2 - y1}px`;
     }
     function normalizar() {
-        const fixos = []; let mudou = false;
+    const fixos = []; let mudou = false;
         topos().sort((a, b) => (recem.has(a.id) - recem.has(b.id)) || a.y - b.y || a.x - b.x).forEach(n => {
             for (let it = 0; it < 80; it++) {
                 const a = caixa(n), o = fixos.find(f => sobrepoe(a, caixa(f)));
@@ -768,11 +801,109 @@
         return mudou;
     }
     const kids = s => D().nodes.filter(n => n.pai === s.id).sort((a, b) => (a.o ?? 1e9) - (b.o ?? 1e9) || a.y - b.y);
+    const stOf = (k, R) => {
+        if (k.ref) { const o = (R || Rult || refs()).E.get(k.ref); return o ? (o.e.status || 'Não iniciado') : 'Não iniciado'; }
+        return k.st || 'Não iniciado';
+    };
+    function layoutAtividade(s, ks, R, aw) {
+        const itens = [];
+        if (s.modo === 'quadro') {
+            const gapC = 8, lado = aw >= 3 * CW + 2 * gapC, cw = lado ? Math.floor((aw - 2 * gapC) / 3) : aw;
+            const grupos = QS.map(st => ks.filter(k => stOf(k, R) === st));
+            const corpo = g => g.reduce((t, k) => t + kidH(k, R) + GAP, 0) || (KH + GAP);
+            const hLado = Math.max(...grupos.map(corpo)), cols = []; let yy = 0;
+            grupos.forEach((g, i) => {
+                const x = lado ? 12 + i * (cw + gapC) : 12, y0 = lado ? 0 : yy, hCol = CH + 4 + (lado ? hLado : corpo(g));
+                let y = y0 + CH + 4;
+                g.forEach(k => { itens.push({ k, x: x + 4, by: y, w: cw - 8 }); y += kidH(k, R) + GAP; });
+                cols.push({ status: QS[i], x, y: y0, w: cw, h: hCol, n: g.length, cor: ST_COR[QS[i]] });
+                if (!lado) yy = y0 + hCol + gapC;
+            });
+            return { itens, ch: lado ? CH + 4 + hLado : yy - gapC, cols };
+        }
+        let y = 0;
+        ks.forEach(k => { itens.push({ k, x: 12, by: y, w: aw }); y += kidH(k, R) + GAP; });
+        return { itens, ch: Math.max(y, KH + GAP), cols: [] };
+    }
     function reflow(s, R) {
         R = R || Rult || refs();
-        const ks = kids(s); let y = s.y + SH, tot = 0;
-        ks.forEach((k, i) => { const h = kidH(k, R); k.o = i; k.x = s.x + 12; k.y = y; k.w = s.w - 24; y += h + GAP; tot += h + GAP; });
-        s.h = s.fechada ? SH : SH + (ks.length ? tot : KH + GAP) + GAP;
+        const ks = kids(s), aw0 = s.w - 24;
+        let L = layoutAtividade(s, ks, R, aw0);
+        s.h = s.fechada ? SH : (s.hf ? Math.max(s.hf, HMIN_S) : SH + L.ch + GAP);
+        const vh = s.h - SH - GAP;
+        let max = s.fechada ? 0 : Math.max(0, L.ch - vh);
+        if (max > 0) { L = layoutAtividade(s, ks, R, aw0 - SBW); max = Math.max(0, L.ch - vh); }
+        const sc = Math.min(max, Math.max(0, scrollDe.get(s.id) || 0));
+        if (sc) scrollDe.set(s.id, sc); else scrollDe.delete(s.id);
+        ks.forEach((k, i) => { k.o = i; });
+        L.itens.forEach(({ k, x, by, w }) => { k.x = s.x + x; k.y = s.y + SH + by - sc; k.w = w; });
+        L.cols.forEach(c => { c.x += s.x; });
+        lay.set(s.id, { cols: L.cols, ch: L.ch, max, sc });
+    }
+    const colunasHtml = (s, L) => (L.cols || []).map(c => `<div class="fl-col" style="left:${c.x - s.x}px;top:${c.y - L.sc}px;width:${c.w}px;height:${c.h}px;--cc:${c.cor}"><div class="fl-colh"><i></i><span>${escH(c.status)}</span><b>${c.n}</b></div></div>`).join('');
+    function pintaAtividade(s) {
+        const el = elOf(s.id), L = lay.get(s.id) || { cols: [], sc: 0, max: 0, ch: 0 };
+        if (el) {
+            el.style.width = s.w + 'px'; el.style.height = s.h + 'px';
+            const vp = el.querySelector('.fl-vp'); if (vp) vp.innerHTML = s.fechada ? '' : colunasHtml(s, L);
+            const sb = el.querySelector('.fl-sb'), rol = !s.fechada && L.max > 0;
+            if (sb) {
+                sb.style.display = rol ? 'block' : 'none';
+                if (rol) {
+                    const trilho = s.h - SH - 12, vh = s.h - SH - GAP, th = Math.max(28, trilho * vh / L.ch), t = sb.querySelector('.fl-sbt');
+                    t.style.height = th + 'px'; t.style.top = ((trilho - th) * (L.sc / L.max)) + 'px';
+                }
+            }
+        }
+        const topo = s.y + SH, base = s.y + s.h - GAP;
+        kids(s).forEach(k => {
+            const ke = elOf(k.id); if (!ke) return;
+            const kh = kidH(k), cT = Math.max(0, topo - k.y), cB = Math.max(0, k.y + kh - base);
+            ke.style.left = k.x + 'px'; ke.style.top = k.y + 'px'; ke.style.width = k.w + 'px';
+            if (s.fechada || cT >= kh || cB >= kh) ke.style.display = 'none';
+            else { ke.style.display = ''; ke.style.clipPath = cT || cB ? `inset(${cT}px -20px ${cB}px -20px)` : ''; }
+        });
+    }
+    function foraDaJanela(k) {
+        if (!k.pai) return false;
+        const p = nodeById(k.pai); if (!p || !p.hf) return false;
+        const kh = kidH(k); return k.y + kh <= p.y + SH || k.y >= p.y + p.h - GAP;
+    }
+    const atividadeRolavel = p => D().nodes.filter(n => n.t === 's' && !n.fechada && ((lay.get(n.id) || {}).max || 0) > 0 && p.x >= n.x && p.x <= n.x + n.w && p.y >= n.y + SH && p.y <= n.y + n.h).pop() || null;
+    function rolarPara(s, v) {
+        const L = lay.get(s.id); if (!L) return;
+        const nv = Math.max(0, Math.min(L.max, Math.round(v)));
+        if (nv === (scrollDe.get(s.id) || 0)) return;
+        if (nv) scrollDe.set(s.id, nv); else scrollDe.delete(s.id);
+        reflow(s); pintaAtividade(s); drawEdges();
+    }
+    function startScrollbar(ev, n) {
+        const L = lay.get(n.id); if (!L || !L.max) return;
+        const z = D().view.z, trilho = n.h - SH - 12, vh = n.h - SH - GAP, th = Math.max(28, trilho * vh / L.ch), sc0 = scrollDe.get(n.id) || 0;
+        const razao = L.max / Math.max(1, trilho - th);
+        track(ev, (dx, dy) => rolarPara(n, sc0 + (dy / z) * razao));
+    }
+    function cliqueTrilho(ev, n) {
+        const L = lay.get(n.id); if (!L || !L.max) return;
+        const p = toWorld(ev.clientX, ev.clientY), trilho = n.h - SH - 12;
+        rolarPara(n, Math.max(0, Math.min(1, (p.y - (n.y + SH + 4)) / trilho)) * L.max);
+    }
+    function ordemNaPilha(alvo, i) {
+        if (alvo.col === undefined) return alvo.idx - .5 + (i + 1) * .001;
+        const ks = kids(alvo.a).filter(k => !alvo.exc.has(k.id) && stOf(k) === alvo.col), ref = ks[alvo.idx];
+        const maior = Math.max(-1, ...kids(alvo.a).filter(k => !alvo.exc.has(k.id)).map(k => k.o ?? 0));
+        return (ref ? ref.o - .5 : maior + 1) + (i + 1) * .001;
+    }
+    function aplicaColuna(lista, alvo) {
+        const reais = [];
+        if (!alvo.col) return reais;
+        lista.forEach(g => { if (stOf(g) === alvo.col) return; if (g.ref) reais.push(g.ref); else g.st = alvo.col; });
+        return reais;
+    }
+    async function statusDaColuna(ids, col) {
+        if (!ids.length) return;
+        await comAcao('status das etapas', () => statusReais(ids, col));
+        refreshProjetos(); atualizar();
     }
     function desprende(n) {
         const pai = nodeById(n.pai); n.pai = null; n.w = TIPO[n.t].w;
@@ -782,8 +913,14 @@
     function alvoSnap(drag, p, excl) {
         const ex = excl || new Set([drag.id]);
         const alvos = D().nodes.filter(n => n.t === 's' && !n.fechada && !ex.has(n.id) && p.x >= n.x && p.x <= n.x + n.w && p.y >= n.y && p.y <= n.y + (n.h || 60));
-        const a = alvos[alvos.length - 1] || null;
-        return a ? { a, exc: ex, idx: kids(a).filter(k => !ex.has(k.id) && k.y + kidH(k) / 2 < p.y).length } : null;
+        const a = alvos[alvos.length - 1] || null; if (!a) return null;
+        if (a.modo === 'quadro') {
+            const L = lay.get(a.id) || { cols: [], sc: 0 }, topo = c => a.y + SH + c.y - L.sc;
+            let col = L.cols.find(c => p.x >= c.x && p.x <= c.x + c.w && p.y >= topo(c) && p.y <= topo(c) + c.h);
+            if (!col) col = L.cols.slice().sort((c1, c2) => (Math.abs(p.x - c1.x - c1.w / 2) + Math.abs(p.y - topo(c1) - c1.h / 2)) - (Math.abs(p.x - c2.x - c2.w / 2) + Math.abs(p.y - topo(c2) - c2.h / 2)))[0];
+            if (col) return { a, exc: ex, col: col.status, colObj: col, idx: kids(a).filter(k => !ex.has(k.id) && stOf(k) === col.status && k.y + kidH(k) / 2 < p.y).length };
+        }
+        return { a, exc: ex, idx: kids(a).filter(k => !ex.has(k.id) && k.y + kidH(k) / 2 < p.y).length };
     }
     function mostraSnap(al) {
         view.querySelectorAll('.fl-n.snap').forEach(el => el.classList.remove('snap'));
@@ -791,10 +928,13 @@
         if (!al) { if (ln) ln.remove(); return; }
         elOf(al.a.id)?.classList.add('snap');
         if (!ln) { ln = document.createElement('div'); ln.className = 'fl-snapln'; layN.appendChild(ln); }
-        let yy = al.a.y + SH;
-        kids(al.a).filter(k => !al.exc.has(k.id)).slice(0, al.idx).forEach(k => { yy += kidH(k) + GAP; });
-        ln.style.left = (al.a.x + 12) + 'px'; ln.style.width = (al.a.w - 24) + 'px';
-        ln.style.top = (yy - GAP / 2 - 2) + 'px';
+        const ks = kids(al.a).filter(k => !al.exc.has(k.id) && (al.col === undefined || stOf(k) === al.col)), ref = ks[al.idx], ult = ks[ks.length - 1];
+        let yy;
+        if (ref) yy = ref.y - GAP / 2;
+        else if (ult) yy = ult.y + kidH(ult) + GAP / 2;
+        else yy = al.colObj ? al.a.y + SH + al.colObj.y + CH + 4 - (((lay.get(al.a.id) || {}).sc) || 0) : al.a.y + SH;
+        ln.style.left = (al.colObj ? al.colObj.x + 4 : al.a.x + 12) + 'px'; ln.style.width = (al.colObj ? al.colObj.w - 8 : al.a.w - 24) + 'px';
+        ln.style.top = (yy - 2) + 'px';
     }
     function rectOf(n) { const el = elOf(n.id); return { x: n.x, y: n.y, w: n.w, h: (n.t === 'b' || n.t === 's' || n.t === 'a') && n.h ? n.h : (el ? el.offsetHeight : 44) }; }
     function bez(x1, y1, x2, y2, h) {
@@ -1081,10 +1221,10 @@
         if (alvo && !alvo.a.ref) alvo = null;
         let o = null;
         if (alvo) {
-            const irmaos = kids(alvo.a).filter(k => k.id !== n.id && k.ref);
+            const irmaos = kids(alvo.a).filter(k => k.id !== n.id && k.ref && (alvo.col === undefined || stOf(k) === alvo.col));
             o = alvo.idx < irmaos.length ? { beforeId: irmaos[alvo.idx].ref } : { sessaoId: alvo.a.ref };
         } else if (ctx.s) o = { topo: 'end' };
-        if (o) await comAcao('mover etapa', () => moverEtapaReg(n.ref, o));
+        if (o) await comAcao('mover etapa', async () => { await moverEtapaReg(n.ref, o); if (alvo && alvo.col && stOf(n) !== alvo.col) await statusReais([n.ref], alvo.col); });
         salvar(); atualizar();
     }
     function painel() {
@@ -1118,7 +1258,9 @@
     function abreMenu(ev) {
         if (!D() || ev.target.closest('#fl-bulk')) return;
         ev.preventDefault(); fechaMenu();
-        const nEl = ev.target.closest('.fl-n'), n = nEl ? nodeById(nEl.dataset.id) : null, p = toWorld(ev.clientX, ev.clientY);
+        let nEl = ev.target.closest('.fl-n');
+        if (nEl && nEl.classList.contains('fl-n-b') && !ev.target.closest('.fl-bh, .fl-rs, .fl-port, .fl-pj')) nEl = null;
+        const n = nEl ? nodeById(nEl.dataset.id) : null, p = toWorld(ev.clientX, ev.clientY);
         const pos = { x: Math.round(p.x), y: Math.round(p.y) };
         if (n && !modoMarcar && !(sel && ((sel.k === 'n' && sel.id === n.id) || (sel.k === 'm' && grupo.has(n.id))))) { sel = { k: 'n', id: n.id }; markSel(); }
         const novaEtapa = () => {
@@ -1268,8 +1410,10 @@
         if (al && !al.a.ref) return toast('Esta atividade existe só no mapa: não dá para mover etapas reais para ela.', 'warning');
         await comAcao('mover etapas', async () => {
             if (al) {
-                const irmaos = kids(al.a).filter(k => !excl.has(k.id) && k.ref), antes = al.idx < irmaos.length ? irmaos[al.idx].ref : null;
+                const irmaos = kids(al.a).filter(k => !excl.has(k.id) && k.ref && (al.col === undefined || stOf(k) === al.col)), antes = al.idx < irmaos.length ? irmaos[al.idx].ref : null;
+                const R = refs(), mudar = al.col ? ids.filter(id => R.E.get(id) && R.E.get(id).e.status !== al.col) : [];
                 for (const id of ids) await moverEtapaReg(id, antes != null ? { beforeId: antes } : { sessaoId: al.a.ref });
+                if (mudar.length) await statusReais(mudar, al.col);
             } else {
                 for (const id of ids) { const c = findEtapaCtx(id); if (c && c.s) await moverEtapaReg(id, { topo: 'end' }); }
             }
@@ -1406,6 +1550,10 @@
         const d = D(), n = nodeById(id); if (!d || !n) return;
         const pai = n.pai ? nodeById(n.pai) : null;
         if (pai && pai.fechada) { pai.fechada = false; salvar(); render(); }
+        if (pai && !pai.fechada && (lay.get(pai.id) || {}).max > 0) {
+            const kh = kidH(n);
+            if (n.y < pai.y + SH || n.y + kh > pai.y + pai.h - GAP) rolarPara(pai, n.y - (pai.y + SH) + (lay.get(pai.id).sc || 0) - 8);
+        }
         setSelIds([id]);
         const v = d.view, r = view.getBoundingClientRect(), b = caixa(n);
         v.z = Math.min(2, v.z < .6 ? .9 : v.z);
@@ -1450,7 +1598,8 @@
         if (ev.target.closest('.fl-pj')) return;
         if (ev.target.closest('[data-pill]')) { alternarDep(); return; }
         if (espaco || modoMao) return startPan(ev);
-        const nEl = ev.target.closest('.fl-n'), soma = ev.shiftKey || ev.ctrlKey || ev.metaKey;
+        let nEl = ev.target.closest('.fl-n'); const soma = ev.shiftKey || ev.ctrlKey || ev.metaKey;
+        if (nEl && nEl.classList.contains('fl-n-b') && !ev.target.closest('.fl-bh, .fl-rs, .fl-port, .fl-pj')) nEl = null;
         if (!nEl) {
             const g = ev.target.closest('[data-edge]');
             if (g) { if (!modoMarcar) { sel = { k: 'g', id: g.dataset.edge }; markSel(); } return; }
@@ -1460,6 +1609,9 @@
         const n = nodeById(nEl.dataset.id); if (!n) return;
         const alvoAct = ev.target.closest('[data-act]'), act = alvoAct ? alvoAct.dataset.act : null;
         if (act === 'chk') { modoMarcar = true; const l = new Set(idsSel()); if (l.has(n.id)) l.delete(n.id); else l.add(n.id); return setSelIds(l); }
+        if (act === 'modo') return;
+        if (act === 'sb') return startScrollbar(ev, n);
+        if (act === 'sbt') return cliqueTrilho(ev, n);
         if (act === 'toggle') { n.fechada = !n.fechada; salvar(); render(); return; }
         if (act === 'open') { abrirAnexo(+alvoAct.dataset.arq); return; }
         if (act === 'clip') { listaAnexos(n); return; }
@@ -1468,10 +1620,10 @@
         if (modoMarcar) {
             if (act === 'port') return startLink(ev, n);
             if (act === 'resize') return startResize(ev, n);
-            if (n.t !== 'e') return startDrag(ev, n, null);
+            if (n.t !== 'e' && n.t !== 's') return startDrag(ev, n, null);
             const jaEstava = idsSel().includes(n.id);
             if (!jaEstava) setSelIds([...idsSel(), n.id]);
-            return startDragEtapas(ev, n, jaEstava);
+            return idsSel().every(id => { const x = nodeById(id); return x && x.t === 'e'; }) ? startDragEtapas(ev, n, jaEstava) : startDragGrupo(ev, n, jaEstava);
         }
         if (!(sel && sel.k === 'm' && grupo.has(n.id))) { sel = { k: 'n', id: n.id }; markSel(); }
         const alvoEd = ev.target.closest('.fl-ds') ? 'desc' : ev.target.closest('.fl-nb') ? 'corpo' : ev.target.closest('.fl-t') ? 'nome' : null;
@@ -1485,10 +1637,12 @@
         render();
     }
     async function moverVarias(ord, alvo) {
-        const irmaos = kids(alvo.a).filter(k => !alvo.exc.has(k.id) && k.ref);
+        const irmaos = kids(alvo.a).filter(k => !alvo.exc.has(k.id) && k.ref && (alvo.col === undefined || stOf(k) === alvo.col));
         const antes = alvo.idx < irmaos.length ? irmaos[alvo.idx].ref : null;
         await comAcao('mover etapas', async () => {
+            const ids = alvo.col ? ord.filter(g => g.ref && stOf(g) !== alvo.col).map(g => g.ref) : [];
             for (const g of ord.filter(x => x.ref)) await moverEtapaReg(g.ref, antes != null ? { beforeId: antes } : { sessaoId: alvo.a.ref });
+            if (ids.length) await statusReais(ids, alvo.col);
         });
         salvar(); atualizar();
     }
@@ -1520,8 +1674,9 @@
             const ord = lista.slice().sort((a, b) => a.y - b.y || a.x - b.x);
             if (alvo && !(dedicado() && !alvo.a.ref)) {
                 if (dedicado()) return moverVarias(ord, alvo);
-                ord.forEach((g, i) => { g.pai = alvo.a.id; g.o = alvo.idx - .5 + (i + 1) * .001; });
-                render(); salvar(); return;
+                const ids = aplicaColuna(ord, alvo);
+                ord.forEach((g, i) => { g.o = ordemNaPilha(alvo, i); g.pai = alvo.a.id; });
+                render(); salvar(); statusDaColuna(ids, alvo.col); return;
             }
             afastar(lista, lista, outros());
             if (dedicado()) return soltarVarias(ord);
@@ -1540,7 +1695,7 @@
             box.style.cssText = `left:${l}px;top:${t}px;width:${w}px;height:${h}px`;
             const X1 = (l - v.x) / v.z, Y1 = (t - v.y) / v.z, X2 = (l + w - v.x) / v.z, Y2 = (t + h - v.y) / v.z, hit = new Set(base);
             D().nodes.forEach(n => {
-                if (oculto(n)) return;
+                if (oculto(n) || foraDaJanela(n)) return;
                 const R = rectOf(n);
                 const toca = R.x < X2 && R.x + R.w > X1 && R.y < Y2 && R.y + R.h > Y1, todo = R.x >= X1 && R.x + R.w <= X2 && R.y >= Y1 && R.y + R.h <= Y2;
                 if (n.t === 'b' ? todo : toca) hit.add(n.id);
@@ -1548,7 +1703,7 @@
             setSelIds(hit);
         }, () => box.remove());
     }
-    function startDragGrupo(ev, n) {
+    function startDragGrupo(ev, n, alternar) {
         const todos = new Map(), add = g => todos.set(g.id, g);
         grupo.forEach(id => { const g = nodeById(id); if (!g) return; add(g); if (g.t === 'b') dentro(g).forEach(add); if (g.t === 's') kids(g).forEach(add); });
         const lista = [...todos.values()], ids = new Set(todos.keys()), orig = lista.map(g => [g, g.x, g.y]), tops = () => lista.filter(ehTopo), outros = () => topos().filter(o => !ids.has(o.id));
@@ -1566,7 +1721,7 @@
             mostraFantasma(simular(tops(), outros()));
         }, () => {
             dragAtivo = false; mostraFantasma(null);
-            if (!mexeu) return setSelIds([n.id]);
+            if (!mexeu) { if (alternar === undefined) setSelIds([n.id]); else if (alternar) setSelIds(idsSel().filter(id => id !== n.id)); return; }
             afastar(tops(), lista, outros());
             salvar(); if (dedicado()) atualizar(); else render();
         });
@@ -1596,7 +1751,7 @@
             if (!mexeu) { if (titulo) editar(n.id, titulo); return; }
             const livre = () => afastar(tops(), todos, outros());
             if (n.t === 'e' && n.ref && mexeu && dedicado()) { if (!alvo) livre(); moverReal(n, alvo); return; }
-            if (n.t === 'e' && alvo && mexeu) { n.pai = alvo.a.id; n.o = alvo.idx - .5; render(); salvar(); return; }
+            if (n.t === 'e' && alvo && mexeu) { n.o = ordemNaPilha(alvo, 0); const ids = aplicaColuna([n], alvo); n.pai = alvo.a.id; render(); salvar(); statusDaColuna(ids, alvo.col); return; }
             if (mexeu) { livre(); salvar(); render(); }
         });
     }
@@ -1606,10 +1761,13 @@
         track(ev, (dx, dy) => {
             const z = D().view.z, g = gradeOn();
             n.w = Math.max(minW, g ? snapG(n.x + w + dx / z) - n.x : Math.round(w + dx / z));
+            if (n.t === 's') {
+                if (!n.fechada) n.hf = Math.max(HMIN_S, g ? snapG(n.y + h + dy / z) - n.y : Math.round(h + dy / z));
+                reflow(n); pintaAtividade(n); drawEdges(); return;
+            }
             if (comAltura) n.h = Math.max(minH, g ? snapG(n.y + h + dy / z) - n.y : Math.round(h + dy / z));
             const el = elOf(n.id); if (!el) return;
             el.style.width = n.w + 'px'; if (comAltura) el.style.height = n.h + 'px';
-            if (n.t === 's') kids(n).forEach(k => { const ke = elOf(k.id); if (ke) ke.style.width = (n.w - 24) + 'px'; });
             drawEdges();
         }, () => { salvar(); render(); });
     }
@@ -1617,11 +1775,12 @@
         const A = rectOf(n), tmp = document.createElementNS(SVGNS, 'path'); tmp.setAttribute('class', 'fl-tmp'); svg.appendChild(tmp);
         track(ev, (dx, dy, e) => { const p = toWorld(e.clientX, e.clientY); tmp.setAttribute('d', bez(A.x + A.w, A.y + A.h / 2, p.x, p.y, true)); }, e => {
             tmp.remove();
-            const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('.fl-n'), m = t && nodeById(t.dataset.id);
-            if (!m || m.id === n.id || m.t === 'b') return;
+            const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('.fl-n'); let m = t && nodeById(t.dataset.id);
+            if (!m) { const p = toWorld(e.clientX, e.clientY); m = D().nodes.filter(b => b.t === 'b' && b.id !== n.id && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h).sort((a, b) => a.w * a.h - b.w * b.h)[0]; }
+            if (!m || m.id === n.id) return;
             const ligado = D().edges.some(x => (x.a === n.id && x.b === m.id) || (x.a === m.id && x.b === n.id));
             if (!ligado) { const id = uid(); D().edges.push({ id, a: n.id, b: m.id }); sel = { k: 'g', id }; salvar(); markSel(); }
-            if ((n.t === 'a') !== (m.t === 'a')) anexar(n.t === 'a' ? m : n, [(n.t === 'a' ? n : m).ref]);
+            if ((n.t === 'a') !== (m.t === 'a') && n.t !== 'b' && m.t !== 'b') anexar(n.t === 'a' ? m : n, [(n.t === 'a' ? n : m).ref]);
         });
     }
     function onClick(ev) {
@@ -1632,7 +1791,9 @@
     function onDbl(ev) {
         const g = ev.target.closest('[data-edge]');
         if (g) { sel = { k: 'g', id: g.dataset.edge }; markSel(); return alternarDep(); }
-        const nEl = ev.target.closest('.fl-n'); if (!nEl || ev.target.closest('.fl-pj') || editing || ev.target.closest('.fl-t, .fl-ds, .fl-nb')) return;
+        const nEl = ev.target.closest('.fl-n'); if (nEl && nEl.classList.contains('fl-n-b') && !ev.target.closest('.fl-bh')) return;
+        if (nEl && ev.target.closest('.fl-rs')) { const nn = nodeById(nEl.dataset.id); if (nn && nn.t === 's' && nn.hf) { delete nn.hf; salvar(); render(); } return; }
+        if (!nEl || ev.target.closest('.fl-pj') || editing || ev.target.closest('.fl-t, .fl-ds, .fl-nb')) return;
         const n = nodeById(nEl.dataset.id); if (!n) return;
         if (n.t === 'a') return abrirAnexo(n.ref);
         if (!n.ref) return editar(n.id, n.t === 'n' ? 'corpo' : undefined);
@@ -1943,4 +2104,4 @@
     }
 
     window.Flow = { abrir, trocar, recarregar, novo, filho, cor, remover, zoom, ajustar, modalMapa, salvarMapa, excluirMapa, modalImportar, marcar, importar, modalBloco, blocoProjeto, alternarDep, irProjeto, mao, aba, projAnx, enviar, desanexar, desfazer, refazer, painel, foco, status, addAoMapa, abrirNoProjetos, editarReal, axProj, axEscolher, axEnviar, statusLote };
-})();   
+})();

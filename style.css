@@ -19,9 +19,9 @@
     --logs-bg: #f8fafc;
 
     /* Textos e Bordas - Escuros para leitura no fundo claro */
-    --text: #1e293b;         /* Azul escuro quase preto */
-    --text-button: #ffffff;  /* Texto do botão continua branco */
-    --muted: #64748b;        /* Cinza para textos secundários */
+    --text: #1e293b;       /* Azul escuro quase preto */
+    --text-button: #ffffff; /* Texto do botão continua branco */
+    --muted: #64748b;     /* Cinza para textos secundários */
     --border: rgba(0, 0, 0, 0.08);
 
     --info: #0ea5e9;
