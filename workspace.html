@@ -797,6 +797,92 @@
         .kb-sels{display:grid;grid-template-columns:minmax(0,1fr) 68px;gap:6px}
         .dnd-multi{position:fixed;top:-120px;left:-120px;padding:8px 16px;background:var(--acc);color:#fff;border-radius:10px;font-weight:700;font-size:.85rem;box-shadow:var(--sh-lg);white-space:nowrap}
         .sel-dica{font-size:.74rem;opacity:.7}
+        .pg-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+        .pg-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+        .pg-role{width:auto;padding:6px 30px 6px 10px;font-size:.82rem;border-radius:9px}
+        .pg-danger{border-color:var(--danger);color:var(--danger)}
+        .pg-hero{display:flex;align-items:center;gap:18px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px 24px;margin-bottom:16px;box-shadow:var(--sh);background-image:linear-gradient(135deg,rgba(79,70,229,.06),transparent 55%)}
+        .pg-av{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.7rem;font-weight:800;flex-shrink:0;box-shadow:0 6px 16px -6px rgba(15,23,42,.4)}
+        .pg-hero-i{flex:1;min-width:0}
+        .pg-hero-i h2{font-size:1.5rem;letter-spacing:-.02em;overflow-wrap:anywhere}
+        .pg-hero-u{color:var(--muted);font-size:.86rem;margin-top:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+        .pg-hero-s{color:var(--muted);font-size:.82rem;margin-top:6px}
+        .pg-hero-r{text-align:center;flex-shrink:0;padding-left:18px;border-left:1px solid var(--border)}
+        .pg-hero-taxa{font-size:2.2rem;font-weight:800;color:var(--acc);line-height:1}
+        .pg-hero-tl{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-top:4px}
+        .pg-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));gap:12px;margin-bottom:16px}
+        .pg-kpi{--c:var(--acc);position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px 14px 20px;box-shadow:var(--sh)}
+        .pg-kpi::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+        .pg-kpi-v{font-size:1.7rem;font-weight:800;line-height:1.1;color:var(--c)}
+        .pg-kpi-l{font-size:.78rem;font-weight:700;margin-top:3px}
+        .pg-kpi-s{font-size:.7rem;color:var(--muted);margin-top:2px}
+        .pg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+        .pg-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:var(--sh);min-width:0}
+        .pg-wide{grid-column:1/-1}
+        .pg-etapas{margin-bottom:14px}
+        .pg-ct{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+        .pg-cs{font-size:.7rem;font-weight:500;text-transform:none;letter-spacing:0}
+        .pg-vazio{text-align:center;color:var(--muted);font-size:.84rem;padding:18px 8px}
+        .pg-donut-w{display:flex;align-items:center;gap:22px;flex-wrap:wrap;justify-content:center}
+        .pg-donut{width:150px;height:150px;flex-shrink:0}
+        .pg-dv{font-size:26px;font-weight:800;fill:var(--text);font-family:var(--font)}
+        .pg-dl{font-size:9.5px;fill:var(--muted);font-family:var(--font)}
+        .pg-leg{display:flex;flex-direction:column;gap:9px;font-size:.84rem}
+        .pg-leg div{display:flex;align-items:center;gap:8px}
+        .pg-leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+        .pg-leg b{margin-left:auto;padding-left:18px}
+        .pg-prios{display:flex;flex-direction:column;gap:11px}
+        .pg-prio{display:grid;grid-template-columns:28px minmax(0,1fr) 28px;gap:10px;align-items:center;font-size:.8rem}
+        .pg-prio b{text-align:right}
+        .pg-bar{height:10px;border-radius:999px;background:#eef1fb;overflow:hidden}
+        .pg-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#818cf8,var(--acc))}
+        .pg-cols{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;height:170px;align-items:end}
+        .pg-col{display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:4px}
+        .pg-col-n{font-size:.78rem;font-weight:700;height:18px}
+        .pg-col-t{flex:1;width:100%;display:flex;align-items:flex-end;background:#f4f6fd;border-radius:7px;overflow:hidden}
+        .pg-col-b{width:100%;background:linear-gradient(180deg,#818cf8,var(--acc));border-radius:7px 7px 0 0}
+        .pg-col.late .pg-col-b{background:linear-gradient(180deg,#f87171,var(--danger))}
+        .pg-col.sem .pg-col-b{background:linear-gradient(180deg,#cbd5e1,#94a3b8)}
+        .pg-col-l{font-size:.64rem;color:var(--muted);white-space:nowrap}
+        .pg-pj{padding:12px 0;border-top:1px solid var(--border)}
+        .pg-pj:first-of-type{border-top:none;padding-top:0}
+        .pg-pj-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:.86rem;font-weight:600}
+        .pg-pj-h .muted{font-size:.76rem;font-weight:500}
+        .pg-link{cursor:pointer}
+        .pg-link:hover{color:var(--acc);text-decoration:underline}
+        .pg-seg{display:flex;height:10px;border-radius:999px;overflow:hidden;background:#eef1fb;margin:8px 0 6px}
+        .pg-seg i{display:block;height:100%}
+        .pg-pj-s{font-size:.74rem;color:var(--muted);margin-top:4px}
+        .pg-at{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--border)}
+        .pg-at:first-of-type{border-top:none;padding-top:0}
+        .pg-at-i{min-width:0}
+        .pg-tabs{margin-bottom:10px}
+        .pg-et{display:grid;grid-template-columns:minmax(0,1fr) auto 140px 70px;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--border);border-left:4px solid #cbd5e1;border-radius:10px;margin-bottom:8px;background:#fff}
+        .pg-et.late{border-left-color:var(--danger);background:#fef2f2}
+        .pg-et.done{border-left-color:var(--ok);background:#f0fdf4}
+        .pg-et-i{min-width:0;cursor:pointer}
+        .pg-et-i:hover .pg-et-n{color:var(--acc);text-decoration:underline}
+        .pg-et-n{font-weight:600;font-size:.86rem;overflow-wrap:anywhere}
+        .pg-et-s{font-size:.72rem;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+        .pg-et .mini{width:100%}
+        .pg-log{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--border);font-size:.82rem;flex-wrap:wrap}
+        .pg-log:first-child{border-top:none}
+        .pg-log-d{color:var(--muted);font-size:.74rem;white-space:nowrap}
+        .pg-log-m{flex:1;min-width:0;overflow-wrap:anywhere}
+        @media(max-width:900px){.pg-grid{grid-template-columns:minmax(0,1fr)}.pg-et{grid-template-columns:minmax(0,1fr) 1fr 1fr}.pg-et .badge{justify-self:start}.pg-hero{flex-wrap:wrap}.pg-hero-r{border-left:none;padding-left:0}.pg-cols{grid-template-columns:repeat(5,minmax(0,1fr));height:auto}.pg-col{height:120px}}
+        .row.s-done:not(.row-h){background:#d1fae5;opacity:1;box-shadow:inset 4px 0 0 var(--ok)}
+        .row.s-done:not(.row-h):hover{background:#a7f3d0;opacity:1}
+        .row.s-done.sel-on:not(.row-h){background:#bbf7d0;box-shadow:inset 4px 0 0 var(--acc)}
+        .row.s-done .r-t{text-decoration:none;color:var(--text)}
+        .row.s-done .mini.st{background:#a7f3d0;border-color:#34d399;color:#065f46}
+        .kb-col.s-done .kb-card{opacity:1;background:#d1fae5;border-color:#6ee7b7}
+        .kb-col.s-done .kb-card.sel-on{border-color:var(--acc)}
+        .prog-row.s-done td{background:#d1fae5;border-color:#6ee7b7}
+        .prog-row.s-done:hover td{background:#a7f3d0}
+        .prog-row.s-done .pr-t{color:var(--text)}
+        .cpop-et.s-ok{opacity:1;background:#d1fae5}
+        .r-edit{width:100%;font:inherit;font-weight:600;font-size:.88rem;padding:2px 6px;border:1.5px solid var(--acc);border-radius:6px;outline:none;background:#fff;color:var(--text)}
+        .r-t[ondblclick]{cursor:text}
     </style>
 </head>
 <body>
@@ -937,6 +1023,10 @@
         </div>
 
         <div id="tab-flow" class="tab-c"></div>
+
+        <div id="tab-perfil" class="tab-c">
+            <div id="perfil-container"></div>
+        </div>
 
         <!-- ANOTAÇÕES -->
         <div id="tab-anotacoes" class="tab-c">
@@ -1086,17 +1176,20 @@ function exitProjFocus() { selectedProjetoId = null; selectedEtapaFoco = null; s
 // Projetos:  ?codigo=XXX&aba=projetos
 // Pasta:     ?codigo=XXX&pasta=3   (ou pasta=none | pasta=all)
 // Projeto:   ?codigo=XXX&projeto=12
-const ABAS_VALIDAS = ['home','projetos','flow','progresso','contribuidores','anotacoes','arquivos','logs','eventos','ferramentas'];
+const ABAS_VALIDAS = ['home','projetos','flow','perfil','progresso','contribuidores','anotacoes','arquivos','logs','eventos','ferramentas'];
 
 function montarRotaUrl() {
     const u = new URL(window.location.href);
-    ['aba', 'pasta', 'projeto', 'etapa'].forEach(k => u.searchParams.delete(k));
+    ['aba', 'pasta', 'projeto', 'etapa', 'usuario'].forEach(k => u.searchParams.delete(k));
     if (abaAtual === 'projetos') {
         if (selectedProjetoId != null) { u.searchParams.set('projeto', selectedProjetoId); if (selectedEtapaFoco != null) u.searchParams.set('etapa', selectedEtapaFoco); }
         else if (selectedPastaProjeto.startsWith('folder:')) u.searchParams.set('pasta', selectedPastaProjeto.slice('folder:'.length));
         else if (selectedPastaProjeto === 'none' || selectedPastaProjeto === 'all') u.searchParams.set('pasta', selectedPastaProjeto);
         else u.searchParams.set('aba', 'projetos');
-    } else if (abaAtual !== 'home') u.searchParams.set('aba', abaAtual);
+    } else if (abaAtual !== 'home') {
+        u.searchParams.set('aba', abaAtual);
+        if (abaAtual === 'perfil' && perfilUserId != null) u.searchParams.set('usuario', perfilUserId);
+    }
     return u;
 }
 function syncRota(replace = false) {
@@ -1109,13 +1202,17 @@ function syncRota(replace = false) {
 function lerRota() {
     const q = new URLSearchParams(window.location.search);
     const pr = parseInt(q.get('projeto'), 10);
-    return { projeto: Number.isFinite(pr) ? pr : null, pasta: q.get('pasta'), aba: q.get('aba'), etapa: parseInt(q.get('etapa'), 10) || null };
+    return { projeto: Number.isFinite(pr) ? pr : null, pasta: q.get('pasta'), aba: q.get('aba'), etapa: parseInt(q.get('etapa'), 10) || null, usuario: parseInt(q.get('usuario'), 10) || null };
 }
 function aplicarRota(r) {
     let aba = 'home';
     if (r.projeto != null || r.pasta) aba = 'projetos';
     else if (r.aba && ABAS_VALIDAS.includes(r.aba)) aba = r.aba;
     if (aba === 'logs' && !(currentUserIsWorkspaceAdmin || currentUser?.nivel === 2)) aba = 'home';
+    if (aba === 'perfil') {
+        if (r.usuario != null && wsMembers.some(u => u.id === r.usuario)) perfilUserId = r.usuario;
+        else aba = 'contribuidores';
+    }
     if (aba === 'projetos') {
         selectedProjetoId = null; selectedEtapaFoco = null;
         selectedPastaProjeto = 'folders';
@@ -1242,13 +1339,15 @@ async function entrarNoDashboard() {
 // ─── TABS ─────────────────────────────────────────
 function switchTab(tab, fromRoute = false) {
     abaAtual = tab;
-    ['home','projetos','flow','progresso','contribuidores','anotacoes','arquivos','logs','eventos','ferramentas'].forEach(t => {
+    ['home','projetos','flow','perfil','progresso','contribuidores','anotacoes','arquivos','logs','eventos','ferramentas'].forEach(t => {
         const c = document.getElementById(`tab-${t}`);
         const b = document.getElementById(`nav-${t}`);
         if (c) c.classList.toggle('active', t===tab);
         if (b) b.classList.toggle('active', t===tab);
     });
+    document.getElementById('nav-contribuidores')?.classList.toggle('active', tab === 'contribuidores' || tab === 'perfil');
     if (tab === 'contribuidores') renderContribuidor();
+    if (tab === 'perfil') renderPerfil();
     if (tab === 'logs') { carregarLogs(); populaFiltroUsuariosLog(); }
     if (tab === 'ferramentas') carregarFerramentas();
     if (tab === 'eventos') carregarEventos();
@@ -1608,7 +1707,7 @@ function renderSessaoGrp(p, s) {
 function renderEtapa(pId, sId, e) {
     const perto = e.prazo && prazoClass(e.prazo, e.status) === 'b-amber';
     return `<div class="row ${ST_CLS[e.status]||''}${perto ? ' t-warn' : ''}${prazoAmanha(e.prazo, e.status) ? ' t-orange' : ''}${etapaVencida(e) ? ' t-late' : ''}${selE.has(e.id) ? ' sel-on' : ''}" data-etapa-id="${e.id}">
-        <div class="r-name"><input type="checkbox" class="sel-cb" aria-label="Selecionar a etapa ${escH(e.nome)}" ${selE.has(e.id) ? 'checked' : ''} onclick="selToggleIds([${e.id}], event)">${currentUserCanEdit ? `<span class="grip" draggable="true" data-drag-kind="etapa" data-drag-id="${e.id}" title="Arraste para reordenar ou mover para outra atividade">⠿</span>` : ''}<span class="dot"></span><div><div class="r-t">${escH(e.nome)}</div>${e.descricao ? `<div class="r-d">${escH(e.descricao)}</div>` : ''}${anxChips(e, 3, 'e')}${condChips('etapa', e)}</div></div>
+        <div class="r-name"><input type="checkbox" class="sel-cb" aria-label="Selecionar a etapa ${escH(e.nome)}" ${selE.has(e.id) ? 'checked' : ''} onclick="selToggleIds([${e.id}], event)">${currentUserCanEdit ? `<span class="grip" draggable="true" data-drag-kind="etapa" data-drag-id="${e.id}" title="Arraste para reordenar ou mover para outra atividade">⠿</span>` : ''}<span class="dot"></span><div><div class="r-t"${currentUserCanEdit ? ` title="Clique duas vezes para renomear" ondblclick="renomearEtapa(${e.id}, this)"` : ''}>${escH(e.nome)}</div>${e.descricao ? `<div class="r-d">${escH(e.descricao)}</div>` : ''}${anxChips(e, 3, 'e')}${condChips('etapa', e)}</div></div>
         <div class="r-resp">${respCell(etapaRespIds(e), e.id)}</div>
         <div>${e.prazo ? `<span class="badge ${prazoClass(e.prazo, e.status)}">${prazoLabel(e.prazo, e.status)}</span>` : '<span class="muted">—</span>'}</div>
         <div><select class="mini" title="Prioridade" onchange="updateEtapaPrio(${e.id}, this.value)">${[0,1,2,3,4].map(v => `<option ${e.prioridade==v?'selected':''}>${v}</option>`).join('')}</select></div>
@@ -2597,6 +2696,258 @@ document.addEventListener('keydown', ev => {
     if (!document.getElementById('modal-ov').classList.contains('hidden') || !document.getElementById('cpop-ov').classList.contains('hidden')) return;
     selLimpar();
 });
+
+let perfilUserId = null, perfilOrigem = 'contribuidores', perfilAba = 'abertas';
+
+function abrirPerfilUsuario(uid) {
+    if (!wsMembers.some(u => u.id === uid)) { toast('Usuário não encontrado neste workspace.', 'warning'); return; }
+    fecharCpop();
+    if (abaAtual !== 'perfil') perfilOrigem = abaAtual;
+    if (perfilUserId !== uid) perfilAba = 'abertas';
+    perfilUserId = uid;
+    switchTab('perfil');
+    window.scrollTo(0, 0);
+}
+function perfilVoltar() { switchTab(perfilOrigem && perfilOrigem !== 'perfil' ? perfilOrigem : 'contribuidores'); }
+async function perfilAtribuir(uid) { await verContribuidor(uid); cpopAbrirAtribuir(); }
+function perfilConversar(uid) {
+    if (typeof iniciarChatPrivado !== 'function') { toast('O chat não foi carregado.', 'error'); return; }
+    switchTab('chat');
+    iniciarChatPrivado(uid);
+}
+function perfilFiltrar(aba) { perfilAba = aba; renderPerfil(); }
+
+function perfilIsoDia(n) {
+    const x = new Date(); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() + n);
+    return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+}
+function perfilDados(uid) {
+    const hoje = dataLocalHojeISO(), fim7 = perfilIsoDia(7);
+    const todas = [];
+    wsProjetos.forEach(p => {
+        (p.sessoes || []).forEach(sess => (sess.etapas || []).forEach(e => todas.push({ e, p, s: sess })));
+        (p.soltas || []).forEach(e => todas.push({ e, p, s: null }));
+    });
+    const minhas = todas.filter(x => etapaRespIds(x.e).includes(uid));
+    const abertas = minhas.filter(x => x.e.status !== 'Concluído');
+    const concl = minhas.filter(x => x.e.status === 'Concluído');
+    const andamento = minhas.filter(x => x.e.status === 'Em andamento');
+    const naoIniciadas = minhas.filter(x => x.e.status === 'Não iniciado');
+    const vencidas = minhas.filter(x => etapaVencida(x.e));
+    const prox7 = abertas.filter(x => x.e.prazo && x.e.prazo >= hoje && x.e.prazo <= fim7);
+    const altaPrio = abertas.filter(x => (x.e.prioridade ?? 0) >= 3);
+    const concWs = todas.filter(x => x.e.status === 'Concluído').length;
+    const cargaWs = todas.filter(x => x.e.status !== 'Concluído').reduce((n, x) => n + etapaRespIds(x.e).length, 0);
+    const media = wsMembers.length ? cargaWs / wsMembers.length : 0;
+    const projetos = wsProjetos.filter(p => (p.projeto_usuarios || []).some(x => x.usuario_id === uid) || minhas.some(x => x.p.id === p.id));
+    const atividades = [];
+    wsProjetos.forEach(p => (p.sessoes || []).forEach(sess => {
+        const colab = (sess.sessao_usuarios || []).some(x => x.usuario_id === uid);
+        const suas = (sess.etapas || []).filter(e => etapaRespIds(e).includes(uid));
+        if (colab || suas.length) atividades.push({ p, s: sess, suas });
+    }));
+    const semanas = Array.from({ length: 6 }, (_, i) => abertas.filter(x => x.e.prazo && x.e.prazo >= perfilIsoDia(7 * i) && x.e.prazo <= perfilIsoDia(7 * i + 6)).length);
+    const buckets = [
+        { rot: 'Atrasadas', n: vencidas.length, cls: 'late' },
+        ...semanas.map((n, i) => ({ rot: 'S' + (i + 1), n, dica: `de ${perfilIsoDia(7 * i).split('-').reverse().slice(0, 2).join('/')} a ${perfilIsoDia(7 * i + 6).split('-').reverse().slice(0, 2).join('/')}` })),
+        { rot: 'Depois', n: abertas.filter(x => x.e.prazo && x.e.prazo > perfilIsoDia(41)).length },
+        { rot: 'Sem prazo', n: abertas.filter(x => !x.e.prazo).length, cls: 'sem' }
+    ];
+    return {
+        todas, minhas, abertas, concl, andamento, naoIniciadas, vencidas, prox7, altaPrio, projetos, atividades, buckets,
+        taxa: minhas.length ? Math.round(concl.length / minhas.length * 100) : 0,
+        partEtapas: todas.length ? Math.round(minhas.length / todas.length * 100) : 0,
+        partConcl: concWs ? Math.round(concl.length / concWs * 100) : 0,
+        carga: media ? abertas.length / media : 0, media
+    };
+}
+function perfilDonut(partes, total, centro) {
+    const r = 52, c = 2 * Math.PI * r;
+    let off = 0;
+    const arcos = partes.filter(p => p.n > 0).map(p => {
+        const len = total ? p.n / total * c : 0;
+        const arco = `<circle r="${r}" cx="70" cy="70" fill="none" stroke="${p.cor}" stroke-width="16" stroke-dasharray="${len} ${c - len}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;
+        off += len;
+        return arco;
+    }).join('');
+    return `<svg viewBox="0 0 140 140" class="pg-donut" role="img" aria-label="Distribuição por status"><circle r="${r}" cx="70" cy="70" fill="none" stroke="#eef1fb" stroke-width="16"/>${arcos}<text x="70" y="68" text-anchor="middle" class="pg-dv">${centro}</text><text x="70" y="86" text-anchor="middle" class="pg-dl">concluído</text></svg>`;
+}
+function perfilKpi(valor, rotulo, sub, cor) {
+    return `<div class="pg-kpi" style="--c:${cor || 'var(--acc)'}"><div class="pg-kpi-v">${valor}</div><div class="pg-kpi-l">${rotulo}</div>${sub ? `<div class="pg-kpi-s">${sub}</div>` : ''}</div>`;
+}
+function perfilLinhaEtapa(x) {
+    const { e, p, s: sess } = x;
+    const cls = etapaVencida(e) ? 'late' : e.status === 'Concluído' ? 'done' : '';
+    return `<div class="pg-et ${cls}">
+        <div class="pg-et-i" role="button" tabindex="0" title="Abrir a etapa no projeto" onclick="irParaEtapa(${e.id})" onkeydown="if(event.key==='Enter')irParaEtapa(${e.id})">
+            <div class="pg-et-n">${escH(e.nome)}</div>
+            <div class="pg-et-s">📁 ${escH(p.nome)} › ${sess ? '🗂 ' + escH(sess.nome) : '🔹 Etapa solta'}</div>
+        </div>
+        ${e.prazo ? `<span class="badge ${prazoClass(e.prazo, e.status)}">${prazoLabel(e.prazo, e.status)}</span>` : '<span class="badge b-gray">Sem prazo</span>'}
+        <select class="mini st" title="Alterar o status" aria-label="Status de ${escH(e.nome)}" onchange="updateEtapaStatus(${e.id}, this.value)">${STATUS.map(v => `<option ${e.status === v ? 'selected' : ''}>${v}</option>`).join('')}</select>
+        <select class="mini" title="Alterar a prioridade" aria-label="Prioridade de ${escH(e.nome)}" onchange="updateEtapaPrio(${e.id}, this.value)">${[0, 1, 2, 3, 4].map(v => `<option value="${v}" ${(e.prioridade ?? 0) === v ? 'selected' : ''}>P${v}</option>`).join('')}</select>
+    </div>`;
+}
+function renderPerfil() {
+    const c = document.getElementById('perfil-container');
+    if (!c) return;
+    const u = wsMembers.find(x => x.id === perfilUserId);
+    if (!u) {
+        c.innerHTML = `<div class="empty-state"><div class="ei">👤</div><h3>Usuário não encontrado</h3><p>Ele pode ter saído do workspace.</p><button class="btn btn-s" style="margin-top:12px" onclick="perfilVoltar()">← Voltar</button></div>`;
+        return;
+    }
+    const d = perfilDados(u.id);
+    const ehVoce = u.id === currentUser.id;
+    const podeExpulsar = currentUserIsWorkspaceAdmin && !ehVoce && u.id !== currentWorkspaceCreatorId;
+    const podeSair = ehVoce && u.id !== currentWorkspaceCreatorId;
+    const roleOps = ['visitor', 'member', 'admin'].map(r => `<option value="${r}" ${u.wsRole === r ? 'selected' : ''}>${r === 'visitor' ? 'Visitante' : r === 'member' ? 'Membro' : 'Admin'}</option>`).join('');
+    const papel = currentUserIsWorkspaceAdmin
+        ? `<select class="fsel pg-role" aria-label="Papel no workspace" onchange="alterarRole(${u.id}, this.value)">${roleOps}</select>`
+        : `<span class="badge ${u.wsAdmin ? 'b-acc' : 'b-gray'}">${u.wsAdmin ? 'Admin' : u.wsRole === 'visitor' ? 'Visitante' : 'Membro'}</span>`;
+    const maxBucket = Math.max(1, ...d.buckets.map(b => b.n));
+    const prios = [4, 3, 2, 1, 0].map(v => ({ v, n: d.minhas.filter(x => (x.e.prioridade ?? 0) === v).length }));
+    const maxPrio = Math.max(1, ...prios.map(p => p.n));
+    const porProj = d.projetos.map(p => {
+        const dela = d.minhas.filter(x => x.p.id === p.id).map(x => x.e);
+        const totalP = todasEtapas(p), feitasP = totalP.filter(e => e.status === 'Concluído').length;
+        const f = dela.filter(e => e.status === 'Concluído').length, a = dela.filter(e => e.status === 'Em andamento').length, n = dela.length - f - a;
+        const seg = (q, cor) => q ? `<i style="width:${q / dela.length * 100}%;background:${cor}"></i>` : '';
+        return `<div class="pg-pj">
+            <div class="pg-pj-h"><span class="pg-link" role="button" tabindex="0" onclick="irParaProjeto(${p.id})" onkeydown="if(event.key==='Enter')irParaProjeto(${p.id})">📁 ${escH(p.nome)}</span><span class="muted">${dela.length} de ${totalP.length} etapas (${totalP.length ? Math.round(dela.length / totalP.length * 100) : 0}%)</span></div>
+            ${dela.length ? `<div class="pg-seg" title="${f} concluídas · ${a} em andamento · ${n} não iniciadas">${seg(f, 'var(--ok)')}${seg(a, 'var(--warn)')}${seg(n, '#cbd5e1')}</div>` : '<div class="pg-pj-s">Participa do projeto, sem etapas atribuídas.</div>'}
+            <div class="pg-pj-s">${dela.length ? `${f} concluída(s) · ${a} em andamento · ${n} não iniciada(s) · ` : ''}projeto ${totalP.length ? Math.round(feitasP / totalP.length * 100) : 0}% concluído</div>
+        </div>`;
+    }).join('');
+    const ativs = d.atividades.map(({ p, s: sess, suas }) => {
+        const f = suas.filter(e => e.status === 'Concluído').length;
+        return `<div class="pg-at"><div class="pg-at-i"><div class="pg-et-n">🗂 ${escH(sess.nome)}</div><div class="pg-et-s">📁 ${escH(p.nome)}</div></div><span class="badge b-gray">${suas.length ? `${f}/${suas.length} etapas` : 'colaborador'}</span></div>`;
+    }).join('');
+    const abas = [['abertas', 'Em aberto', d.abertas.length], ['concluidas', 'Concluídas', d.concl.length], ['todas', 'Todas', d.minhas.length]];
+    const lista = (perfilAba === 'abertas' ? d.abertas : perfilAba === 'concluidas' ? d.concl : d.minhas)
+        .slice().sort((a, b) => (a.e.prazo || '9999').localeCompare(b.e.prazo || '9999') || a.e.nome.localeCompare(b.e.nome, 'pt-BR'));
+    const verLogs = currentUserIsWorkspaceAdmin || currentUser?.nivel === 2 || ehVoce;
+    c.innerHTML = `
+        <div class="pg-top">
+            <button class="btn btn-s btn-sm" onclick="perfilVoltar()">← Voltar</button>
+            <div class="pg-acts">
+                ${!ehVoce ? `<button class="btn btn-s btn-sm" onclick="perfilConversar(${u.id})">💬 Conversar</button>` : ''}
+                ${currentUserCanEdit ? `<button class="btn btn-p btn-sm" onclick="perfilAtribuir(${u.id})">＋ Atribuir etapa</button>` : ''}
+                ${papel}
+                ${podeExpulsar ? `<button class="btn btn-s btn-sm pg-danger" onclick="confirmarExpulsar(${u.id})">Expulsar</button>` : ''}
+                ${podeSair ? `<button class="btn btn-s btn-sm pg-danger" onclick="confirmarSairWorkspace()">Sair do workspace</button>` : ''}
+            </div>
+        </div>
+        <div class="pg-hero">
+            <div class="pg-av" style="background:${userColor(u.nome)}">${initials(u.nome)}</div>
+            <div class="pg-hero-i">
+                <h2>${escH(u.nome)}${ehVoce ? ' <span class="badge b-acc">você</span>' : ''}</h2>
+                <div class="pg-hero-u">@${escH(u.username || '')} · <span class="badge ${u.wsAdmin ? 'b-acc' : 'b-gray'}">${u.wsAdmin ? 'Admin' : u.wsRole === 'visitor' ? 'Visitante' : 'Membro'}</span> <span class="badge b-purple">Nível ${u.nivel ?? 0}</span></div>
+                <div class="pg-hero-s">${d.projetos.length} ${d.projetos.length === 1 ? 'projeto' : 'projetos'} · ${d.atividades.length} ${d.atividades.length === 1 ? 'atividade' : 'atividades'} · ${d.minhas.length} ${d.minhas.length === 1 ? 'etapa' : 'etapas'}</div>
+            </div>
+            <div class="pg-hero-r"><div class="pg-hero-taxa">${d.taxa}%</div><div class="pg-hero-tl">de conclusão</div></div>
+        </div>
+        <div class="pg-kpis">
+            ${perfilKpi(d.minhas.length, 'Etapas atribuídas', `${d.abertas.length} em aberto`, 'var(--acc)')}
+            ${perfilKpi(d.concl.length, 'Concluídas', `${d.taxa}% do que recebeu`, 'var(--ok)')}
+            ${perfilKpi(d.andamento.length, 'Em andamento', `${d.naoIniciadas.length} não iniciadas`, 'var(--warn)')}
+            ${perfilKpi(d.vencidas.length, 'Atrasadas', d.vencidas.length ? 'precisam de atenção' : 'tudo em dia', d.vencidas.length ? 'var(--danger)' : 'var(--ok)')}
+            ${perfilKpi(d.prox7.length, 'Vencem em 7 dias', 'prazos próximos', '#f97316')}
+            ${perfilKpi(d.altaPrio.length, 'Prioridade alta', 'P3 ou P4 em aberto', '#ec4899')}
+            ${perfilKpi(d.partEtapas + '%', 'Participação', `${d.minhas.length} de ${d.todas.length} etapas do workspace`, '#6366f1')}
+            ${perfilKpi(d.partConcl + '%', 'Contribuição nas entregas', 'das etapas concluídas do workspace', '#10b981')}
+            ${perfilKpi(d.media ? d.carga.toFixed(1).replace('.', ',') + '×' : '—', 'Carga em aberto', d.media ? `média da equipe: ${d.media.toFixed(1).replace('.', ',')} etapas` : 'sem etapas em aberto na equipe', '#0ea5e9')}
+            ${perfilKpi('<span id="pg-arq-n">…</span>', 'Arquivos enviados', ehVoce ? 'incluindo os privados' : 'somente os públicos', '#8b5cf6')}
+        </div>
+        <div class="pg-grid">
+            <section class="pg-card">
+                <div class="pg-ct">Status das etapas</div>
+                ${d.minhas.length ? `<div class="pg-donut-w">${perfilDonut([{ n: d.concl.length, cor: 'var(--ok)' }, { n: d.andamento.length, cor: 'var(--warn)' }, { n: d.naoIniciadas.length, cor: '#cbd5e1' }], d.minhas.length, d.taxa + '%')}
+                    <div class="pg-leg"><div><i style="background:var(--ok)"></i>Concluídas<b>${d.concl.length}</b></div><div><i style="background:var(--warn)"></i>Em andamento<b>${d.andamento.length}</b></div><div><i style="background:#cbd5e1"></i>Não iniciadas<b>${d.naoIniciadas.length}</b></div></div></div>` : '<div class="pg-vazio">Nenhuma etapa atribuída.</div>'}
+            </section>
+            <section class="pg-card">
+                <div class="pg-ct">Prioridades</div>
+                ${d.minhas.length ? `<div class="pg-prios">${prios.map(p => `<div class="pg-prio"><span>P${p.v}</span><div class="pg-bar"><i style="width:${p.n / maxPrio * 100}%"></i></div><b>${p.n}</b></div>`).join('')}</div>` : '<div class="pg-vazio">Sem dados.</div>'}
+            </section>
+            <section class="pg-card pg-wide">
+                <div class="pg-ct">Prazos em aberto <span class="pg-cs">S1 = próximos 7 dias, S2 = dias 8 a 14…</span></div>
+                <div class="pg-cols">${d.buckets.map(b => `<div class="pg-col ${b.cls || ''}" title="${escH(b.dica || b.rot)}: ${b.n}"><div class="pg-col-n">${b.n}</div><div class="pg-col-t"><div class="pg-col-b" style="height:${b.n / maxBucket * 100}%"></div></div><div class="pg-col-l">${b.rot}</div></div>`).join('')}</div>
+            </section>
+            <section class="pg-card pg-wide">
+                <div class="pg-ct">Participação por projeto</div>
+                ${porProj || '<div class="pg-vazio">Não participa de nenhum projeto ainda.</div>'}
+            </section>
+            <section class="pg-card pg-wide">
+                <div class="pg-ct">Atividades em que participa</div>
+                ${ativs || '<div class="pg-vazio">Nenhuma atividade.</div>'}
+            </section>
+        </div>
+        <section class="pg-card pg-etapas">
+            <div class="pg-ct">Etapas</div>
+            <div class="chat-tabs pg-tabs">${abas.map(([k, rot, n]) => `<button type="button" class="chat-tab ${perfilAba === k ? 'on' : ''}" onclick="perfilFiltrar('${k}')">${rot} <span>${n}</span></button>`).join('')}</div>
+            ${lista.length ? lista.slice(0, 100).map(perfilLinhaEtapa).join('') + (lista.length > 100 ? `<div class="pg-vazio">Mostrando 100 de ${lista.length}.</div>` : '') : '<div class="pg-vazio">Nenhuma etapa nesta visão.</div>'}
+        </section>
+        ${verLogs ? `<section class="pg-card pg-etapas"><div class="pg-ct">Atividade recente</div><div id="pg-logs"><div class="pg-vazio">Carregando…</div></div></section>` : ''}`;
+    perfilCarregarExtras(u.id, verLogs);
+}
+async function perfilCarregarExtras(uid, verLogs) {
+    const ehVoce = uid === currentUser.id;
+    let q = sb.from('arquivos').select('id', { count: 'exact', head: true }).eq('workspace_id', currentWorkspace.id).eq('criado_por', uid);
+    if (!ehVoce) q = q.eq('visibilidade', 'publico');
+    const { count } = await q;
+    if (perfilUserId !== uid || abaAtual !== 'perfil') return;
+    const el = document.getElementById('pg-arq-n');
+    if (el) el.textContent = count ?? 0;
+    if (!verLogs) return;
+    const { data, error } = await sb.from('logs').select('*').eq('workspace_id', currentWorkspace.id).eq('usuario_id', uid).order('created_at', { ascending: false }).limit(15);
+    if (perfilUserId !== uid || abaAtual !== 'perfil') return;
+    const box = document.getElementById('pg-logs');
+    if (!box) return;
+    if (error) { box.innerHTML = `<div class="pg-vazio">Não foi possível carregar a atividade: ${escH(error.message)}</div>`; return; }
+    box.innerHTML = (data || []).length ? data.map(l => `<div class="pg-log"><span class="pg-log-d">${new Date(l.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span><span class="badge b-gray">${escH(LOG_ACOES[inferirAcao(l)] || 'Ação')}</span><span class="pg-log-m">${escH(l.mensagem || '')}</span></div>`).join('') : '<div class="pg-vazio">Nenhuma atividade registrada.</div>';
+}
+window.addEventListener('flowdesk:etapa-atualizada', () => { if (abaAtual === 'perfil') renderPerfil(); });
+window.addEventListener('fd:projetos', () => { if (abaAtual === 'perfil') renderPerfil(); });
+
+function renomearEtapa(id, el) {
+    if (!currentUserCanEdit || el.querySelector('input')) return;
+    const e = findEtapa(id);
+    if (!e) return;
+    const inp = document.createElement('input');
+    inp.className = 'r-edit';
+    inp.value = e.nome;
+    inp.maxLength = 200;
+    inp.setAttribute('aria-label', 'Novo nome da etapa');
+    el.textContent = '';
+    el.appendChild(inp);
+    let fim = false;
+    const salvar = async cancelar => {
+        if (fim) return;
+        fim = true;
+        const nome = inp.value.trim();
+        if (cancelar || !nome || nome === e.nome) { renderProjetosView(); return; }
+        const antes = e.nome;
+        e.nome = nome;
+        etapaPatchCaches(id, { nome });
+        renderProjetosView();
+        const { error } = await updateChecado('etapas', { nome }, id);
+        if (error) {
+            e.nome = antes;
+            etapaPatchCaches(id, { nome: antes });
+            renderProjetosView();
+            toast('Erro ao renomear: ' + error.message, 'error');
+            return;
+        }
+        addLog('update', 'etapa', id, { nome });
+    };
+    inp.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); salvar(false); }
+        else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); salvar(true); }
+    });
+    inp.addEventListener('blur', () => salvar(false));
+    inp.addEventListener('dblclick', ev => ev.stopPropagation());
+    inp.focus();
+    inp.select();
+}
 
 // ─── CRUD PROJETOS ────────────────────────────────
 function abrirModalProjeto() {
@@ -4126,7 +4477,7 @@ async function verContribuidor(userId) {
     const btnRemover = podeExpulsar
         ? `<button class="btn btn-s btn-sm" style="border-color:var(--danger);color:var(--danger)" title="Remover do workspace" onclick="confirmarExpulsar(${u.id})">Expulsar</button>`
         : podeSair ? `<button class="btn btn-s btn-sm" style="border-color:var(--danger);color:var(--danger)" onclick="confirmarSairWorkspace()">Sair</button>` : '';
-    document.getElementById('cpop-badges').innerHTML = roleSelect + btnRemover;
+    document.getElementById('cpop-badges').innerHTML = `<button class="btn btn-p btn-sm" title="Abrir a página completa do usuário, com participação e indicadores detalhados" onclick="abrirPerfilUsuario(${u.id})">Ver mais →</button>` + roleSelect + btnRemover;
     document.getElementById('cpop-stats').classList.add('hidden');
     document.getElementById('cpop-foot').classList.add('hidden');
     document.getElementById('cpop-body').innerHTML = '<div style="text-align:center;padding:30px"><div class="spinner"></div></div>';
@@ -4446,6 +4797,7 @@ async function expulsarMembro(uid) {
     toast(`${u.nome} foi removido do workspace.`);
     await renderizarProjetos();
     renderContribuidor();
+    if (abaAtual === 'perfil') switchTab('contribuidores');
 }
 
 async function alterarRole(userId, newRole) {
@@ -4461,6 +4813,7 @@ async function alterarRole(userId, newRole) {
     wsMembers = (users||[]).map(u => { const m = memberships.find(m => m.usuario_id===u.id); return { ...u, wsAdmin: m?.role==='admin', wsRole: m?.role||'member' }; });
     await renderContribuidor();
     if (userId === currentUser.id) currentUserIsWorkspaceAdmin = newRole === 'admin';
+    if (abaAtual === 'perfil') renderPerfil();
 }
 
 // ─── ADMIN: ADICIONAR MEMBRO ──────────────────────

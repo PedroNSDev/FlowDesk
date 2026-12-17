@@ -126,7 +126,6 @@ const DASHBOARD_ESTILO = `.dash-head{display:flex;justify-content:space-between;
 .dash-wrap .dash-kpi-v{font-size:1.4rem}
 .dash-wrap .dash-kpi-l{font-size:.74rem}
 .dash-wrap .notice-wrap{margin:0!important;padding:8px 14px}
-.dash-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .dash-c{padding:14px 16px;display:flex;flex-direction:column;min-width:0;min-height:260px}
 .dash-c .dash-ct{margin-bottom:10px;flex-shrink:0}
 .dash-scroll{flex:1;min-height:0;overflow-y:auto;padding-right:4px}
@@ -145,28 +144,98 @@ const DASHBOARD_ESTILO = `.dash-head{display:flex;justify-content:space-between;
 .dash-cat-sel:focus{outline:2px solid var(--acc);outline-offset:1px}
 .dash-lg{display:flex;gap:12px;font-size:.7rem;font-weight:600;text-transform:none;letter-spacing:0;color:var(--muted)}
 .dash-lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
-@media(max-width:760px){.dash-body{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:1201px) and (min-height:600px){
     .main:has(#tab-home.active){padding-top:20px;padding-bottom:20px}
-    .dash-wrap{height:calc(100vh - 40px);height:calc(100dvh - 40px)}
-    .dash-body{flex:1;min-height:0;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
     .dash-c{min-height:0;overflow:hidden}
     .dash-line-box{min-height:0}
-    .dash-body.ws{grid-template-areas:"st st st ln ln ln ln ln ln px px px" "pj pj pj rs rs rs in in in px px px"}
-    .dash-body.me{grid-template-areas:"fo fo fo fo fo ln ln ln ln px px px" "mp mp mp mp mp in in in in px px px"}
-    .ga-st{grid-area:st;overflow:visible}
-    .ga-ln{grid-area:ln}
-    .ga-px{grid-area:px}
-    .ga-pj{grid-area:pj}
-    .ga-rs{grid-area:rs}
-    .ga-in{grid-area:in}
-    .ga-fo{grid-area:fo}
-    .ga-mp{grid-area:mp}
     .dash-c:has(.dash-leg-i:hover),.dash-c:has(.dash-leg-i:focus-visible){z-index:40}
     .dash-c .dash-donut{width:clamp(88px,14vh,112px);height:clamp(88px,14vh,112px)}
     .dash-c .dash-donut-wrap{flex-wrap:nowrap;gap:10px;justify-content:center}
     .dash-c .dash-leg{gap:2px;font-size:.74rem;min-width:0}
     .dash-c .dash-leg-i{padding:4px 6px}
+}
+.dash-fluxo{margin-top:16px;min-width:0}
+.dash-fluxo .dash-ct{margin-bottom:10px}
+.dash-fx-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.dash-fx-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:.7rem;font-weight:600;color:var(--muted)}
+.dash-fx-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.dash-fx-leg i.dep{width:18px;height:0;border-radius:0;border-top:2px dashed #f59e0b;background:none;vertical-align:3px}
+.dash-fx-qtd{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.dash-fx-sel{padding:4px 24px 4px 9px;border:1px solid var(--border);border-radius:8px;background:#fff;font:600 .74rem var(--font);color:var(--text);cursor:pointer}
+.dash-fx-sel:focus{outline:2px solid var(--acc);outline-offset:1px}
+.dash-fx-box{position:relative;width:100%;overflow:hidden}
+.dash-fx-canvas{position:relative}
+.dash-fx-svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.dash-fx-link{fill:none;stroke:#94a3b8;stroke-width:2}
+.dash-fx-dep{fill:none;stroke:#f59e0b;stroke-width:1.6;stroke-dasharray:5 4;opacity:.42;transition:opacity .15s}
+.dash-fx-dep.on{opacity:1;stroke-width:2.2}
+.dash-fx-n{--fc:var(--acc);position:absolute;box-sizing:border-box;display:flex;gap:9px;align-items:flex-start;padding:9px 10px;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--fc);border-radius:12px;box-shadow:var(--sh);cursor:pointer;overflow:hidden;transition:transform .15s,box-shadow .15s,opacity .15s}
+.dash-fx-n:hover,.dash-fx-n:focus-visible{transform:translateY(-2px);box-shadow:var(--sh-md)}
+.dash-fx-n:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.dash-fx-n.late{--fc:var(--danger)}
+.dash-fx-n.hoje{--fc:#f97316}
+.dash-fx-n.sem7{--fc:var(--warn)}
+.dash-fx-n.depois{--fc:var(--acc)}
+.dash-fx-n.semprazo{--fc:#94a3b8}
+.dash-fx-num{flex-shrink:0;width:24px;height:24px;border-radius:50%;background:var(--fc);color:#fff;font-size:.72rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+.dash-fx-b{min-width:0;flex:1}
+.dash-fx-nm{font-weight:700;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-fx-sub{font-size:.68rem;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-fx-tags{display:flex;align-items:center;gap:5px;margin-top:6px;flex-wrap:nowrap;overflow:hidden}
+.dash-fx-tags .badge{flex-shrink:0;white-space:nowrap}
+.dash-fx-p{flex-shrink:0;font-size:.66rem;font-weight:800;padding:1px 6px;border-radius:999px;color:#fff;background:var(--pc,#94a3b8)}
+.dash-fx-s{flex-shrink:0;font-size:.74rem}
+.dash-fx-k{flex-shrink:0;font-size:.64rem;font-weight:700;padding:1px 6px;border-radius:999px;background:#fffbeb;color:#b45309;border:1px solid #fde68a;white-space:nowrap}
+.dash-fx-k.lib{background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe}
+.dash-fx-t{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;font-size:.78rem;font-weight:700}
+.dash-fx-t.ini{background:var(--acc-lt);color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 30%,#fff)}
+.dash-fx-t.fim{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+.dash-fx-canvas.hl .dash-fx-n:not(.rel){opacity:.42}
+.dash-fx-canvas.hl .dash-fx-n.rel{box-shadow:var(--sh-md)}
+
+.dash-grid2{--dash-u:36px;display:grid;grid-template-columns:repeat(20,minmax(0,1fr));grid-auto-rows:var(--dash-u);grid-auto-flow:row dense;gap:12px}
+.dash-w{position:relative;min-width:0;min-height:0}
+.dash-wc{height:100%;min-height:0}
+.dash-wc>.dash-card,.dash-wc>.dash-kpi{height:100%;box-sizing:border-box;margin:0}
+.dash-w .dash-c{min-height:0;overflow:hidden}
+.dash-w .dash-line-box{min-height:0}
+.dash-w[data-w="st"] .dash-c{overflow:visible}
+.dash-w:has(.dash-leg-i:hover),.dash-w:has(.dash-leg-i:focus-visible){z-index:40}
+.dash-wc>.dash-fluxo{margin-top:0;display:flex;flex-direction:column;overflow:hidden}
+.dash-fluxo .dash-fx-top{flex-shrink:0}
+.dash-fluxo .dash-fx-box{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable}
+.dash-cfg-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+.dash-edit-bar{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:9px 14px;border:1px dashed color-mix(in srgb,var(--acc) 55%,#fff);border-radius:12px;background:var(--acc-lt);font-size:.78rem;color:var(--text)}
+.dash-edit-bar span{color:var(--muted)}
+.dash-tray{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dash-chip{border:1px solid var(--border);background:#fff;border-radius:999px;padding:3px 10px;font:600 .72rem var(--font);color:var(--text);cursor:pointer}
+.dash-chip:hover{border-color:var(--acc);color:var(--acc)}
+.dash-edit .dash-w{outline:2px dashed color-mix(in srgb,var(--acc) 55%,#fff);outline-offset:2px;border-radius:14px}
+.dash-edit .dash-wc{opacity:.9}
+.dash-edit .dash-w.dash-arrastando{opacity:.35}
+.dash-edit .dash-w::after{content:attr(data-tam);position:absolute;left:10px;bottom:6px;font:700 .62rem var(--font);color:var(--acc);background:#fff;border:1px solid var(--border);border-radius:6px;padding:0 5px;pointer-events:none;z-index:3}
+.dash-ov{position:absolute;inset:0;pointer-events:none;z-index:5}
+.dash-ov-t{position:absolute;top:5px;left:5px;right:5px;display:flex;align-items:center;gap:4px}
+.dash-ov-sp{flex:1}
+.dash-ob{pointer-events:auto;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--text);font-size:.72rem;line-height:1;cursor:pointer;box-shadow:var(--sh);padding:0}
+.dash-ob:hover,.dash-ob:focus-visible{border-color:var(--acc);color:var(--acc)}
+.dash-edit .dash-w{cursor:grab}
+.dash-edit .dash-w:active{cursor:grabbing}
+.dash-rz{pointer-events:auto;position:absolute;right:3px;bottom:3px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--acc);font-size:.8rem;cursor:nwse-resize;touch-action:none;box-shadow:var(--sh);padding:0}
+.dash-pop{cursor:default;pointer-events:auto;position:absolute;top:34px;right:5px;z-index:60;width:min(270px,calc(100% - 10px));padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);box-shadow:var(--sh-md);font-size:.8rem;display:flex;flex-direction:column;gap:6px}
+.dash-pop-t{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.dash-pop-i{display:flex;align-items:center;gap:8px;padding:4px 2px;cursor:pointer;font-weight:600}
+.dash-pop-i i{width:10px;height:10px;border-radius:3px;display:inline-block;flex-shrink:0}
+.dash-pop-i span{flex:1;min-width:0}
+.dash-pop-i b{min-width:20px;text-align:right}
+.dash-pop-n{font-size:.68rem;color:var(--muted);line-height:1.4}
+@media(max-width:1200px){
+    .dash-grid2{--dash-u:34px}
+    .dash-w{grid-column:span 10!important}
+    .dash-w[data-w="fx"]{grid-column:span 20!important}
+}
+@media(max-width:760px){
+    .dash-w-card{grid-column:span 20!important}
 }
 `;
 
@@ -175,6 +244,7 @@ document.head.appendChild(Object.assign(document.createElement('style'), { textC
 let dashEscopo = localStorage.getItem('fd-dash-escopo') || 'workspace';
 let dashDados = null;
 let dashCategoria = localStorage.getItem('fd-dash-categoria') || '';
+let dashFluxoQtd = localStorage.getItem('fd-dash-fluxo-qtd') || '12';
 
 function dashCategoriaDoProjeto(pid) {
     const projetos = typeof wsProjetos !== 'undefined' ? wsProjetos : [];
@@ -707,7 +777,533 @@ function dashMontarLinha(c, serie) {
     if ('ResizeObserver' in window) { dashRO = new ResizeObserver(desenhar); dashRO.observe(box); }
 }
 
-function dashRender() {
+let dashRO2 = null;
+
+function dashFluxoPontos(e) {
+    const dias = e.prazo ? dashDias(e.prazo) : null;
+    const prio = Math.min(4, Math.max(0, e.prioridade || 0));
+    const prazoPts = dias === null ? 0 : dias < 0 ? 70 + Math.min(20, -dias) : Math.max(0, 50 - dias * 3);
+    const andPts = e.status === 'Em andamento' ? 6 : 0;
+    return { dias, prio, pontos: prazoPts + prio * 12 + andPts };
+}
+
+function dashFluxoDados(escopo) {
+    const conds = typeof wsCondicoes !== 'undefined' && Array.isArray(wsCondicoes) ? wsCondicoes : [];
+    const todas = dashDados.etapas;
+    const porId = new Map(todas.map(e => [e.id, e]));
+    const porSessao = new Map();
+    todas.forEach(e => {
+        const sid = e.sessoes && e.sessoes.id;
+        if (sid == null) return;
+        if (!porSessao.has(sid)) porSessao.set(sid, []);
+        porSessao.get(sid).push(e);
+    });
+    const nomeSessao = id => {
+        const doDash = (porSessao.get(id) || [])[0];
+        if (doDash && doDash.sessoes) return doDash.sessoes.nome;
+        const ps = typeof wsProjetos !== 'undefined' ? wsProjetos : [];
+        for (const p of ps) { const s = (p.sessoes || []).find(x => x.id === id); if (s) return s.nome; }
+        return 'Atividade';
+    };
+    const abertas = escopo.filter(e => e.status !== 'Concluído');
+    const noFluxo = new Set(abertas.map(e => e.id));
+    const antes = new Map(abertas.map(e => [e.id, new Set()]));
+    const externos = new Map(abertas.map(e => [e.id, new Map()]));
+    const alvosDe = (tipo, id) => tipo === 'etapa' ? (porId.has(id) ? [porId.get(id)] : []) : (porSessao.get(id) || []);
+    conds.forEach(c => {
+        const alvos = alvosDe(c.alvo_tipo, c.alvo_id).filter(a => noFluxo.has(a.id));
+        if (!alvos.length) return;
+        const pre = alvosDe(c.cond_tipo, c.cond_id);
+        alvos.forEach(a => {
+            if (c.cond_tipo === 'sessao' && !pre.length) { externos.get(a.id).set('s' + c.cond_id, nomeSessao(c.cond_id)); return; }
+            pre.forEach(p => {
+                if (p.id === a.id || p.status === 'Concluído') return;
+                if (noFluxo.has(p.id)) antes.get(a.id).add(p.id);
+                else externos.get(a.id).set('e' + p.id, p.nome);
+            });
+        });
+    });
+    const nos = abertas.map(e => {
+        const p = dashFluxoPontos(e);
+        return { e, ...p, eff: p.pontos, antes: antes.get(e.id), ext: [...externos.get(e.id).values()], antesPos: [], liberaPos: [], pos: 0 };
+    });
+    const porNo = new Map(nos.map(n => [n.e.id, n]));
+    for (let k = 0; k < nos.length; k++) {
+        let mudou = false;
+        nos.forEach(n => n.antes.forEach(pid => {
+            const p = porNo.get(pid);
+            if (p && p.eff < n.eff + 0.01) { p.eff = n.eff + 0.01; mudou = true; }
+        }));
+        if (!mudou) break;
+    }
+    const melhor = (a, b) => b.eff - a.eff || (a.e.prazo || '9999').localeCompare(b.e.prazo || '9999') || b.prio - a.prio || a.e.nome.localeCompare(b.e.nome, 'pt-BR');
+    const feitos = new Set(), ordem = [], resto = nos.slice();
+    while (resto.length) {
+        const livres = resto.filter(n => [...n.antes].every(id => feitos.has(id)));
+        const prox = (livres.length ? livres : resto).reduce((a, b) => (melhor(a, b) <= 0 ? a : b));
+        ordem.push(prox);
+        feitos.add(prox.e.id);
+        resto.splice(resto.indexOf(prox), 1);
+    }
+    ordem.forEach((n, i) => { n.pos = i + 1; });
+    const arestas = [];
+    ordem.forEach(n => n.antes.forEach(pid => {
+        const p = porNo.get(pid);
+        if (!p) return;
+        n.antesPos.push(p.pos);
+        p.liberaPos.push(n.pos);
+        arestas.push([p.pos, n.pos]);
+    }));
+    const lim = dashFluxoQtd === 'todas' ? Infinity : (+dashFluxoQtd || 12);
+    const visiveis = ordem.slice(0, lim);
+    return {
+        ordem, visiveis, total: ordem.length,
+        arestas: arestas.filter(([a, b]) => a <= visiveis.length && b <= visiveis.length),
+        bloqueadas: ordem.filter(n => n.antes.size || n.ext.length).length
+    };
+}
+
+function dashFluxoNo(n, p, NW) {
+    const e = n.e, s = e.sessoes, pr = s && s.projetos;
+    const pid = pr && pr.id != null ? pr.id : s && s.projeto_id;
+    const alvo = pid == null ? 'null' : pid;
+    const faixa = n.dias === null ? 'semprazo' : n.dias < 0 ? 'late' : n.dias === 0 ? 'hoje' : n.dias <= 7 ? 'sem7' : 'depois';
+    const antes = n.antesPos.slice().sort((a, b) => a - b), libera = n.liberaPos.slice().sort((a, b) => a - b);
+    const motivo = [
+        `#${n.pos}`,
+        n.dias === null ? 'Sem prazo' : n.dias < 0 ? `Atrasada há ${-n.dias} ${dashPl(-n.dias, 'dia', 'dias')}` : n.dias === 0 ? 'Vence hoje' : `Vence em ${n.dias} ${dashPl(n.dias, 'dia', 'dias')}`,
+        `Prioridade ${n.prio}`,
+        e.status === 'Em andamento' ? 'Em andamento' : '',
+        libera.length ? `Libera ${libera.map(x => '#' + x).join(', ')}` : '',
+        antes.length ? `Depois de ${antes.map(x => '#' + x).join(', ')}` : '',
+        n.ext.length ? `Aguarda ${n.ext.join(', ')} (fora desta lista)` : '',
+        `${Math.round(n.pontos)} pts`
+    ].filter(Boolean).join(' · ');
+    const tags = [
+        e.prazo ? `<span class="badge ${prazoClass(e.prazo, e.status)}">${prazoLabel(e.prazo, e.status)}</span>` : '<span class="badge b-gray">Sem prazo</span>',
+        `<span class="dash-fx-p" style="--pc:${DASH_COR_PRIO[n.prio]}">P${n.prio}</span>`,
+        e.status === 'Em andamento' ? '<span class="dash-fx-s" title="Em andamento">⚡</span>' : '',
+        antes.length || n.ext.length ? `<span class="dash-fx-k" title="${escH(antes.length ? 'Depois de ' + antes.map(x => '#' + x).join(', ') : 'Aguarda ' + n.ext.join(', '))}">🔒 ${antes.length ? antes.slice(0, 2).map(x => '#' + x).join(' ') + (antes.length > 2 ? '…' : '') : n.ext.length + ' ext.'}</span>` : '',
+        libera.length ? `<span class="dash-fx-k lib" title="${escH('Libera ' + libera.map(x => '#' + x).join(', '))}">🔑 ${libera.slice(0, 2).map(x => '#' + x).join(' ')}${libera.length > 2 ? '…' : ''}</span>` : ''
+    ].join('');
+    return `<div class="dash-fx-n ${faixa}" data-pos="${n.pos}" role="button" tabindex="0" style="left:${p.x}px;top:${p.y}px;width:${NW}px;height:${p.h}px" title="${escH(motivo)}" onclick="dashIrParaProjeto(${alvo})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();dashIrParaProjeto(${alvo})}" onmouseenter="dashFluxoRealce(${n.pos})" onmouseleave="dashFluxoLimpa()" onfocus="dashFluxoRealce(${n.pos})" onblur="dashFluxoLimpa()">
+        <span class="dash-fx-num">${n.pos}</span>
+        <div class="dash-fx-b"><div class="dash-fx-nm">${escH(e.nome)}</div><div class="dash-fx-sub">📁 ${escH(pr ? pr.nome : '—')} · ${escH(s ? s.nome : '—')}</div><div class="dash-fx-tags">${tags}</div></div>
+    </div>`;
+}
+
+function dashFluxoDesenho(f, W) {
+    const PAD = 4, GX = 44, GY = 40, NH = 82, TH = 40, NW = Math.max(150, Math.min(220, W - PAD * 2));
+    const cols = Math.max(1, Math.floor((W - PAD * 2 + GX) / (NW + GX)));
+    const ox = Math.max(PAD, Math.floor((W - (cols * NW + (cols - 1) * GX)) / 2));
+    const cel = [{ t: 'ini' }, ...f.visiveis.map(n => ({ t: 'no', n })), { t: 'fim' }];
+    const pos = cel.map((c, i) => {
+        const r = Math.floor(i / cols), k = i % cols, col = r % 2 ? cols - 1 - k : k, h = c.t === 'no' ? NH : TH;
+        return { ...c, i, r, x: ox + col * (NW + GX), y: PAD + r * (NH + GY) + (NH - h) / 2, h, cy: PAD + r * (NH + GY) + NH / 2 };
+    });
+    const linhas = Math.ceil(cel.length / cols), H = PAD * 2 + linhas * NH + (linhas - 1) * GY;
+    const setas = pos.slice(0, -1).map((a, i) => {
+        const b = pos[i + 1];
+        if (a.r === b.r) {
+            const d = a.r % 2 ? -1 : 1, x1 = d > 0 ? a.x + NW : a.x, x2 = d > 0 ? b.x : b.x + NW;
+            return `<path class="dash-fx-link" d="M${x1} ${a.cy} L${x2 - d * 3} ${b.cy}" marker-end="url(#dashFxSeta)"/>`;
+        }
+        const cx = a.x + NW / 2;
+        return `<path class="dash-fx-link" d="M${cx} ${a.y + a.h} L${cx} ${b.y - 3}" marker-end="url(#dashFxSeta)"/>`;
+    }).join('');
+    const porPos = new Map(pos.filter(p => p.t === 'no').map(p => [p.n.pos, p]));
+    const borda = (ux, uy) => Math.min(ux ? (NW / 2) / Math.abs(ux) : Infinity, uy ? (NH / 2) / Math.abs(uy) : Infinity) + 3;
+    const deps = f.arestas.map(([a, b]) => {
+        const pa = porPos.get(a), pb = porPos.get(b);
+        if (!pa || !pb) return '';
+        const A = { x: pa.x + NW / 2, y: pa.y + pa.h / 2 }, B = { x: pb.x + NW / 2, y: pb.y + pb.h / 2 };
+        const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy) || 1;
+        const m = Math.min(70, 24 + len * 0.12) * ((a + b) % 2 ? 1 : -1);
+        const C = { x: (A.x + B.x) / 2 - dy / len * m, y: (A.y + B.y) / 2 + dx / len * m };
+        const norm = (P, Q) => { const vx = Q.x - P.x, vy = Q.y - P.y, l = Math.hypot(vx, vy) || 1; return { x: vx / l, y: vy / l }; };
+        const u1 = norm(A, C), u2 = norm(B, C), t1 = borda(u1.x, u1.y), t2 = borda(u2.x, u2.y);
+        const S = { x: A.x + u1.x * t1, y: A.y + u1.y * t1 }, E = { x: B.x + u2.x * t2, y: B.y + u2.y * t2 };
+        const q = v => v.toFixed(1);
+        return `<path class="dash-fx-dep" data-a="${a}" data-b="${b}" d="M${q(S.x)} ${q(S.y)} Q${q(C.x)} ${q(C.y)} ${q(E.x)} ${q(E.y)}" marker-end="url(#dashFxSetaDep)"/>`;
+    }).join('');
+    const resto = f.total - f.visiveis.length;
+    const caixas = pos.map(p => {
+        if (p.t === 'ini') return `<div class="dash-fx-t ini" style="left:${p.x}px;top:${p.y}px;width:${NW}px;height:${p.h}px">▶ Início</div>`;
+        if (p.t === 'fim') return `<div class="dash-fx-t fim" style="left:${p.x}px;top:${p.y}px;width:${NW}px;height:${p.h}px">${resto > 0 ? `⋯ mais ${resto} na fila` : '🏁 Tudo concluído'}</div>`;
+        return dashFluxoNo(p.n, p, NW);
+    }).join('');
+    return `<div class="dash-fx-canvas" style="height:${H}px">
+        <svg class="dash-fx-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Fluxograma com a ordem sugerida para concluir as etapas em aberto">
+            <defs>
+                <marker id="dashFxSeta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker>
+                <marker id="dashFxSetaDep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#f59e0b"/></marker>
+            </defs>
+            ${deps}${setas}
+        </svg>
+        ${caixas}
+    </div>`;
+}
+
+function dashFluxoCard(f, animar) {
+    const leg = [['var(--danger)', 'Atrasada'], ['#f97316', 'Vence hoje'], ['var(--warn)', 'Até 7 dias'], ['var(--acc)', 'Mais adiante'], ['#94a3b8', 'Sem prazo']]
+        .map(([cor, nome]) => `<span><i style="background:${cor}"></i>${nome}</span>`).join('');
+    const seletor = `<label class="dash-fx-qtd"><span>Mostrar</span><select class="dash-fx-sel" aria-label="Quantidade de etapas no fluxograma" onchange="dashFluxoSetQtd(this.value)">${['8', '12', '20', '40', 'todas'].map(v => `<option value="${v}" ${dashFluxoQtd === v ? 'selected' : ''}>${v === 'todas' ? 'Todas' : v}</option>`).join('')}</select></label>`;
+    const sub = f.total
+        ? `${f.visiveis.length < f.total ? `primeiras ${f.visiveis.length} de ${f.total}` : `${f.total} ${dashPl(f.total, 'etapa', 'etapas')}`} · prazo + prioridade${f.bloqueadas ? ` · ${f.bloqueadas} ${dashPl(f.bloqueadas, 'depende de outra', 'dependem de outras')}` : ''}`
+        : 'prazo + prioridade';
+    const corpo = f.total
+        ? `<div class="dash-fx-top"><div class="dash-fx-leg">${leg}${f.arestas.length ? '<span><i class="dep"></i>Depende de</span>' : ''}</div>${seletor}</div><div class="dash-fx-box"></div>`
+        : '<div class="dash-vazio">🎉 Nenhuma etapa em aberto neste escopo.</div>';
+    return `<div class="dash-card dash-fluxo${animar ? ' anim-item' : ''}" id="dash-fluxo"${animar ? ' style="animation-delay:.24s"' : ''}>
+        <div class="dash-ct">Ordem de execução<span class="dash-cs">${sub}</span></div>
+        ${corpo}
+    </div>`;
+}
+
+function dashMontarFluxo(c, f) {
+    if (dashRO2) { dashRO2.disconnect(); dashRO2 = null; }
+    const box = c.querySelector('.dash-fx-box');
+    if (!box || !f.visiveis.length) return;
+    let ultimo = 0;
+    const desenhar = () => {
+        const w = Math.floor(box.clientWidth);
+        if (w < 160 || w === ultimo) return;
+        ultimo = w;
+        box.innerHTML = dashFluxoDesenho(f, w);
+    };
+    desenhar();
+    if ('ResizeObserver' in window) { dashRO2 = new ResizeObserver(desenhar); dashRO2.observe(box); }
+}
+
+function dashFluxoSetQtd(v) {
+    dashFluxoQtd = v;
+    localStorage.setItem('fd-dash-fluxo-qtd', v);
+    const card = document.getElementById('dash-fluxo');
+    if (!card) return;
+    const f = dashFluxoDados(dashEtapasNoEscopo());
+    card.outerHTML = dashFluxoCard(f, false);
+    dashMontarFluxo(document.getElementById('home-container'), f);
+}
+
+function dashFluxoRealce(pos) {
+    const cv = document.querySelector('.dash-fx-canvas');
+    if (!cv) return;
+    cv.classList.add('hl');
+    const rel = new Set([pos]);
+    cv.querySelectorAll('.dash-fx-dep').forEach(p => {
+        const liga = +p.dataset.a === pos || +p.dataset.b === pos;
+        p.classList.toggle('on', liga);
+        if (liga) { rel.add(+p.dataset.a); rel.add(+p.dataset.b); }
+    });
+    cv.querySelectorAll('.dash-fx-n').forEach(el => el.classList.toggle('rel', rel.has(+el.dataset.pos)));
+}
+
+function dashFluxoLimpa() {
+    const cv = document.querySelector('.dash-fx-canvas');
+    if (!cv) return;
+    cv.classList.remove('hl');
+    cv.querySelectorAll('.on, .rel').forEach(el => el.classList.remove('on', 'rel'));
+}
+
+const DASH_PADRAO_FATIAS = ['concluidas', 'andamento', 'naoiniciadas'];
+const DASH_FATIAS = [
+    { id: 'concluidas', nome: 'Concluídas', cor: DASH_COR_STATUS.concluido, ordem: 0, prec: 0, pred: e => e.status === 'Concluído' },
+    { id: 'andamento', nome: 'Em andamento', cor: DASH_COR_STATUS.andamento, ordem: 1, prec: 4, pred: e => e.status === 'Em andamento' },
+    { id: 'naoiniciadas', nome: 'Não iniciadas', cor: DASH_COR_STATUS.naoIniciado, ordem: 2, prec: 5, pred: e => e.status === 'Não iniciado' },
+    { id: 'atrasadas', nome: 'Atrasadas', cor: '#ef4444', extra: true, ordem: 3, prec: 1, pred: e => e.status !== 'Concluído' && !!e.prazo && dashDias(e.prazo) < 0 },
+    { id: 'altaprio', nome: 'Alta prioridade', cor: '#a855f7', extra: true, ordem: 4, prec: 2, pred: e => e.status !== 'Concluído' && (e.prioridade || 0) >= 3 },
+    { id: 'semresp', nome: 'Sem responsável', cor: '#64748b', extra: true, ordem: 5, prec: 3, pred: e => e.status !== 'Concluído' && !e.responsavel_id }
+];
+
+let dashCfg = null;
+let dashCfgChave = '';
+let dashEditando = false;
+let dashPop = null;
+let dashArrastando = null;
+let dashSwapEm = 0;
+let dashU = 36;
+let dashResizeLigado = false;
+
+function dashChave() { return `fd-dash-cfg-${currentWorkspace.id}-${currentUser.id}`; }
+function dashCfgGet() {
+    const ch = dashChave();
+    if (!dashCfg || dashCfgChave !== ch) {
+        dashCfgChave = ch;
+        try {
+            const v = JSON.parse(localStorage.getItem(ch));
+            dashCfg = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+        } catch (e) { dashCfg = {}; }
+    }
+    return dashCfg;
+}
+function dashCfgSalvar() { localStorage.setItem(dashChave(), JSON.stringify(dashCfgGet())); }
+function dashEscKey() { return dashEscopo === 'meu' ? 'meu' : 'ws'; }
+function dashCfgEsc() {
+    const c = dashCfgGet(), k = dashEscKey();
+    if (!c[k] || typeof c[k] !== 'object' || Array.isArray(c[k])) c[k] = {};
+    return c[k];
+}
+function dashClamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+
+function dashDefs(meu) {
+    const k = id => ({ id, tipo: 'kpi', w: 4, h: 2, minW: 2, maxW: 10, minH: 2, maxH: 4 });
+    const c = (id, w, h, minW = 4, minH = 3) => ({ id, tipo: 'card', w, h, minW, maxW: 20, minH, maxH: 24 });
+    const kpis = ['k-total', 'k-taxa', 'k-and', 'k-venc', 'k-prox'].map(k);
+    return meu
+        ? [...kpis, c('fo', 8, 7), c('ln', 7, 7), c('px', 5, 14), c('mp', 8, 7), c('in', 7, 7), c('fx', 20, 8, 8)]
+        : [...kpis, c('st', 5, 7), c('ln', 10, 7), c('px', 5, 14), c('pj', 5, 7), c('rs', 5, 7), c('in', 5, 7), c('fx', 20, 8, 8)];
+}
+
+function dashLayout(meu) {
+    const defs = dashDefs(meu), sc = dashCfgEsc();
+    const salva = Array.isArray(sc.ordem) ? sc.ordem.filter(id => defs.some(d => d.id === id)) : [];
+    const ordem = [...new Set([...salva, ...defs.map(d => d.id)])];
+    const tam = sc.tam && typeof sc.tam === 'object' ? sc.tam : {};
+    const ocultos = Array.isArray(sc.ocultos) ? sc.ocultos : [];
+    return ordem.map(id => {
+        const d = defs.find(x => x.id === id), t = tam[id] || {};
+        return {
+            id, def: d, oculto: ocultos.includes(id),
+            w: dashClamp(Math.round(+t.w) || d.w, d.minW, d.maxW),
+            h: dashClamp(Math.round(+t.h) || d.h, d.minH, d.maxH)
+        };
+    });
+}
+
+function dashFatiasAtivas() {
+    const salvo = dashCfgGet().pizza;
+    const ids = Array.isArray(salvo) ? salvo : DASH_PADRAO_FATIAS;
+    return DASH_FATIAS.filter(f => ids.includes(f.id));
+}
+
+function dashFatias(escopo) {
+    const ativas = dashFatiasAtivas();
+    const porPrec = ativas.slice().sort((a, b) => a.prec - b.prec);
+    const mapa = new Map(ativas.map(f => [f.id, { ...f, v: 0, etapas: [] }]));
+    escopo.forEach(e => {
+        const f = porPrec.find(x => x.pred(e));
+        if (!f) return;
+        const r = mapa.get(f.id);
+        r.v++;
+        r.etapas.push(e);
+    });
+    const lista = ativas.slice().sort((a, b) => a.ordem - b.ordem).map(f => mapa.get(f.id));
+    return { ativas: lista, total: lista.reduce((t, f) => t + f.v, 0) };
+}
+
+function dashLegendaFatia(f) {
+    const rel = f.etapas.slice(0, 5), id = `dash-fatia-${f.id}`;
+    const lista = rel.length
+        ? `<span class="dash-status-list">${rel.map(e => `<span class="dash-status-item">${escH(e.nome)}</span>`).join('')}</span>`
+        : '<span class="dash-status-empty">Nenhuma etapa nesta fatia.</span>';
+    return `<button type="button" class="dash-leg-i" onclick="dashMostrarEtapasFatia('${f.id}')" aria-label="${f.nome}: ${f.v} ${dashPl(f.v, 'etapa', 'etapas')}" aria-describedby="${id}"><i style="background:${f.cor}"></i>${f.nome}<span class="dash-status-count">${f.v}</span><span class="dash-status-tip" id="${id}" role="tooltip">${lista}</span></button>`;
+}
+
+function dashMostrarEtapasFatia(id) {
+    const f = dashFatias(dashEtapasNoEscopo()).ativas.find(x => x.id === id);
+    if (!f) return;
+    const conteudo = f.etapas.length ? `<div class="dash-foco">${f.etapas.map(etapa => {
+        const sessao = etapa.sessoes;
+        const projeto = sessao?.projetos;
+        return `<div class="dash-fi" ${projeto ? `onclick="dashAbrirProjetoEtapa(${projeto.id})"` : ''}>
+            <span class="dash-fi-b" style="background:${f.cor}"></span>
+            <div class="dash-fi-i">
+                <div class="dash-fi-n">${escH(etapa.nome)}</div>
+                <div class="dash-fi-c">${escH(projeto?.nome || 'Projeto')} · ${escH(sessao?.nome || 'Atividade')}${etapa.prazo ? ` · ${dashCurta(etapa.prazo)}` : ''}</div>
+            </div>
+            <div class="dash-fi-actions"><span class="badge ${etapa.status === 'Concluído' ? 'b-green' : etapa.status === 'Em andamento' ? 'b-amber' : 'b-gray'}">${escH(etapa.status)}</span>
+                ${currentUserCanEdit ? `<button class="dash-fi-edit" onclick="event.stopPropagation();editarEtapa(${etapa.id})">✏️ Editar</button>` : ''}
+            </div>
+        </div>`;
+    }).join('')}</div>` : '<div class="dash-vazio">Nenhuma etapa nesta fatia.</div>';
+    abrirModal(`Etapas · ${escH(f.nome)}`, conteudo, [{ label: 'Fechar', cls: 'btn-s', action: 'fecharModal()' }]);
+}
+
+function dashPopHtml(id) {
+    if (id !== 'st') return '';
+    const fat = dashFatias(dashEtapasNoEscopo()), ativas = new Map(fat.ativas.map(f => [f.id, f]));
+    const itens = DASH_FATIAS.slice().sort((a, b) => a.ordem - b.ordem).map(f => {
+        const on = ativas.has(f.id);
+        return `<label class="dash-pop-i"><input type="checkbox" ${on ? 'checked' : ''} onchange="dashPizzaFatia('${f.id}', this.checked)"><i style="background:${f.cor}"></i><span>${f.nome}</span><b>${on ? ativas.get(f.id).v : ''}</b></label>`;
+    }).join('');
+    return `<div class="dash-pop" role="dialog" aria-label="Fatias do gráfico de status"><div class="dash-pop-t">Fatias do gráfico<button type="button" class="dash-ob" onclick="dashPopAbrir('st')" aria-label="Fechar">✕</button></div>${itens}<div class="dash-pop-n">Cada etapa entra na primeira fatia ativa que a descreve: Atrasadas, Alta prioridade, Sem responsável e depois Em andamento ou Não iniciadas.</div><button type="button" class="btn btn-s btn-sm" onclick="dashPizzaPadrao()">Fatias padrão</button></div>`;
+}
+
+function dashWidgetHtml(x, idx, inner, titulo, edit) {
+    const d = x.def, nome = escH(titulo);
+    const ov = edit ? `<div class="dash-ov"><div class="dash-ov-t">
+            <button type="button" class="dash-ob" onclick="dashMover('${x.id}',-1)" title="Mover para trás" aria-label="Mover ${nome} para trás">◀</button>
+            <button type="button" class="dash-ob" onclick="dashMover('${x.id}',1)" title="Mover para frente" aria-label="Mover ${nome} para frente">▶</button>
+            <span class="dash-ov-sp"></span>
+            ${x.id === 'st' ? `<button type="button" class="dash-ob" onclick="dashPopAbrir('${x.id}')" title="Configurar as fatias do gráfico" aria-label="Configurar ${nome}">⚙</button>` : ''}
+            <button type="button" class="dash-ob" onclick="dashOcultar('${x.id}')" title="Ocultar este indicador" aria-label="Ocultar ${nome}">👁</button>
+        </div><button type="button" class="dash-rz" onpointerdown="dashResizeIni(event,'${x.id}')" onkeydown="dashResizeTecla(event,'${x.id}')" title="Arraste para redimensionar (ou use as setas do teclado)" aria-label="Redimensionar ${nome}">◢</button></div>${dashPop === x.id ? dashPopHtml(x.id) : ''}` : '';
+    return `<div class="dash-w dash-w-${d.tipo}" data-w="${x.id}" data-tam="${x.w}×${x.h}" style="grid-column:span ${x.w};grid-row:span ${x.h};order:${idx}"${edit ? ` draggable="true" onpointerdown="dashDragArmar(event)" ondragstart="dashDragIni(event,'${x.id}')" ondragend="dashDragFim()" ondragover="dashDragSobre(event,'${x.id}')" ondrop="event.preventDefault()"` : ''}><div class="dash-wc"${edit ? ' inert' : ''}>${inner}</div>${ov}</div>`;
+}
+
+function dashAjustarU() {
+    const g = document.querySelector('.dash-grid2');
+    if (!g) return;
+    dashU = dashClamp(Math.floor((window.innerHeight - 360) / 14), 30, 42);
+    g.style.setProperty('--dash-u', dashU + 'px');
+    if (!dashResizeLigado) { dashResizeLigado = true; window.addEventListener('resize', dashAjustarU); }
+}
+
+function dashConfigurar() {
+    dashEditando = !dashEditando;
+    dashPop = null;
+    dashRender(false);
+}
+
+function dashOcultar(id) {
+    const e = dashCfgEsc();
+    e.ocultos = [...new Set([...(Array.isArray(e.ocultos) ? e.ocultos : []), id])];
+    if (dashPop === id) dashPop = null;
+    dashCfgSalvar();
+    dashRender(false);
+}
+
+function dashMostrar(id) {
+    const e = dashCfgEsc();
+    e.ocultos = (Array.isArray(e.ocultos) ? e.ocultos : []).filter(x => x !== id);
+    dashCfgSalvar();
+    dashRender(false);
+}
+
+function dashMover(id, dir) {
+    const lay = dashLayout(dashEscopo === 'meu'), vis = lay.filter(x => !x.oculto).map(x => x.id);
+    const i = vis.indexOf(id), j = i + dir;
+    if (i < 0 || j < 0 || j >= vis.length) return;
+    const ordem = lay.map(x => x.id), a = ordem.indexOf(id), b = ordem.indexOf(vis[j]);
+    ordem.splice(a, 1);
+    ordem.splice(b, 0, id);
+    dashCfgEsc().ordem = ordem;
+    dashCfgSalvar();
+    dashRender(false);
+}
+
+function dashDefinirTam(id, w, h) {
+    const d = dashDefs(dashEscopo === 'meu').find(x => x.id === id);
+    if (!d) return null;
+    const t = { w: dashClamp(Math.round(w), d.minW, d.maxW), h: dashClamp(Math.round(h), d.minH, d.maxH) };
+    const e = dashCfgEsc();
+    e.tam = { ...(e.tam && typeof e.tam === 'object' ? e.tam : {}), [id]: t };
+    dashCfgSalvar();
+    return t;
+}
+
+function dashAplicarTam(id, w, h) {
+    const el = document.querySelector(`.dash-w[data-w="${id}"]`);
+    if (!el) return;
+    el.style.gridColumn = `span ${w}`;
+    el.style.gridRow = `span ${h}`;
+    el.dataset.tam = `${w}×${h}`;
+}
+
+function dashDragArmar(ev) {
+    const el = ev.target.closest && ev.target.closest('.dash-w');
+    if (el) el.draggable = !ev.target.closest('.dash-rz, .dash-ob, .dash-pop');
+}
+
+function dashDragIni(ev, id) {
+    dashArrastando = id;
+    ev.dataTransfer.effectAllowed = 'move';
+    ev.dataTransfer.setData('text/plain', id);
+    const el = ev.target.closest('.dash-w');
+    if (el) {
+        const r = el.getBoundingClientRect();
+        if (ev.dataTransfer.setDragImage) ev.dataTransfer.setDragImage(el, Math.max(0, (ev.clientX || 0) - r.left), Math.max(0, (ev.clientY || 0) - r.top));
+        el.classList.add('dash-arrastando');
+    }
+}
+
+function dashDragSobre(ev, alvo) {
+    if (!dashArrastando || dashArrastando === alvo) return;
+    ev.preventDefault();
+    const agora = Date.now();
+    if (agora - dashSwapEm < 140) return;
+    dashSwapEm = agora;
+    const ordem = dashLayout(dashEscopo === 'meu').map(x => x.id), a = ordem.indexOf(dashArrastando), b = ordem.indexOf(alvo);
+    if (a < 0 || b < 0) return;
+    ordem.splice(a, 1);
+    ordem.splice(b, 0, dashArrastando);
+    dashCfgEsc().ordem = ordem;
+    document.querySelectorAll('.dash-w').forEach(el => { el.style.order = ordem.indexOf(el.dataset.w); });
+}
+
+function dashDragFim() {
+    document.querySelectorAll('.dash-arrastando').forEach(el => el.classList.remove('dash-arrastando'));
+    if (!dashArrastando) return;
+    dashArrastando = null;
+    dashSwapEm = 0;
+    dashCfgSalvar();
+}
+
+function dashResizeIni(ev, id) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const el = ev.target.closest('.dash-w'), grade = el && el.parentElement;
+    const d = dashDefs(dashEscopo === 'meu').find(x => x.id === id);
+    if (!el || !d) return;
+    el.draggable = false;
+    const GAP = 12, colW = (grade.clientWidth - 19 * GAP) / 20, r = el.getBoundingClientRect();
+    const x0 = ev.clientX, y0 = ev.clientY, w0 = r.width, h0 = r.height;
+    let atual = null;
+    const mover = e => {
+        const w = dashClamp(Math.round((w0 + e.clientX - x0 + GAP) / (colW + GAP)), d.minW, d.maxW);
+        const h = dashClamp(Math.round((h0 + e.clientY - y0 + GAP) / (dashU + GAP)), d.minH, d.maxH);
+        atual = { w, h };
+        dashAplicarTam(id, w, h);
+    };
+    const fim = () => {
+        window.removeEventListener('pointermove', mover);
+        window.removeEventListener('pointerup', fim);
+        window.removeEventListener('pointercancel', fim);
+        el.draggable = true;
+        if (atual) dashDefinirTam(id, atual.w, atual.h);
+    };
+    window.addEventListener('pointermove', mover);
+    window.addEventListener('pointerup', fim);
+    window.addEventListener('pointercancel', fim);
+}
+
+function dashResizeTecla(ev, id) {
+    const passo = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[ev.key];
+    if (!passo) return;
+    ev.preventDefault();
+    const x = dashLayout(dashEscopo === 'meu').find(l => l.id === id);
+    if (!x) return;
+    const t = dashDefinirTam(id, x.w + passo[0], x.h + passo[1]);
+    if (t) dashAplicarTam(id, t.w, t.h);
+}
+
+function dashRestaurar() {
+    if (!confirm('Restaurar a posição, o tamanho e a visibilidade padrão dos indicadores?')) return;
+    delete dashCfgGet()[dashEscKey()];
+    dashPop = null;
+    dashCfgSalvar();
+    dashRender(false);
+}
+
+function dashPopAbrir(id) {
+    dashPop = dashPop === id ? null : id;
+    dashRender(false);
+}
+
+function dashPizzaFatia(id, ligado) {
+    const c = dashCfgGet(), atual = Array.isArray(c.pizza) ? c.pizza : DASH_PADRAO_FATIAS.slice();
+    c.pizza = ligado ? [...new Set([...atual, id])] : atual.filter(x => x !== id);
+    dashCfgSalvar();
+    dashRender(false);
+}
+
+function dashPizzaPadrao() {
+    delete dashCfgGet().pizza;
+    dashCfgSalvar();
+    dashRender(false);
+}
+
+function dashRender(animar = true) {
     const c = document.getElementById('home-container');
     const cats = dashCategorias();
     if (dashCategoria && dashCategoria !== '__none__' && !cats.includes(dashCategoria)) dashCategoria = '';
@@ -747,64 +1343,62 @@ function dashRender() {
         : '';
     const vazio = '<div class="dash-vazio">Sem etapas para exibir.</div>';
 
-    const cardLinha = `<div class="dash-card dash-c ga-ln anim-item" style="animation-delay:.12s">
-        <div class="dash-ct">${meu ? 'Meu ritmo no tempo' : 'Prazos no tempo'}<span class="dash-lg"><span><i style="background:#4f46e5"></i>Planejado</span><span><i style="background:#10b991"></i>Concluído</span></span></div>
+    const A = animar ? ' anim-item' : '';
+    const atraso = d => animar ? ` style="animation-delay:${d}s"` : '';
+    const card = (d, inner) => `<div class="dash-card dash-c${A}"${atraso(d)}>${inner}</div>`;
+    const tile = (k, i) => `<div class="dash-kpi${A}" style="--c:${k.cor}${animar ? `;animation-delay:${i * 0.05}s` : ''}" onclick="switchTab('${k.alvo}')">
+        <div class="dash-kpi-ic">${k.ic}</div>
+        <div><div class="dash-kpi-v"><span class="dash-num" data-v="${k.v}" data-s="${k.s || ''}">${k.v}${k.s || ''}</span></div>
+        <div class="dash-kpi-l">${k.l}</div><div class="dash-kpi-s">${k.sub}</div></div>
+    </div>`;
+    const fat = dashFatias(escopo);
+    const pizza = m.total
+        ? (fat.ativas.length && fat.total
+            ? `<div class="dash-donut-wrap">${dashDonut(fat.ativas.map(f => ({ nome: f.nome, v: f.v, cor: f.cor })), m.taxa + '%', 'concluído')}<div class="dash-leg">${fat.ativas.map(f => dashLegendaFatia(f)).join('')}</div></div>`
+            : '<div class="dash-vazio">Nenhuma fatia ativa neste gráfico.<br>Use o ⚙ no modo Configurar para escolher as fatias.</div>')
+        : vazio;
+    const meuFoco = todas.filter(e => e.responsavel_id === currentUser.id);
+    const fluxo = dashFluxoDados(escopo);
+    const render = {
+        'k-total': () => tile(kpis[0], 0),
+        'k-taxa': () => tile(kpis[1], 1),
+        'k-and': () => tile(kpis[2], 2),
+        'k-venc': () => tile(kpis[3], 3),
+        'k-prox': () => tile(kpis[4], 4),
+        st: () => card(.08, `<div class="dash-ct">Status das etapas${dashSeletorCategoria(cats, 'dash-cat-sel')}</div>${pizza}`),
+        ln: () => card(.12, `<div class="dash-ct">${meu ? 'Meu ritmo no tempo' : 'Prazos no tempo'}<span class="dash-lg"><span><i style="background:#4f46e5"></i>Planejado</span><span><i style="background:#10b991"></i>Concluído</span></span></div>
         ${serie.max
             ? `<div class="dash-line-box"></div><span class="dash-cs dash-nota">Acumulado por semana de prazo${serie.semPrazo ? ` · ${serie.semPrazo} sem prazo ficam fora` : ''}</span>`
-            : '<div class="dash-vazio">Nenhuma etapa com prazo para montar o gráfico.</div>'}
-    </div>`;
-    const cardProx = `<div class="dash-card dash-c ga-px anim-item" style="animation-delay:.2s">
-        <div class="dash-ct">Próximos 14 dias<span class="dash-cs">${meu ? 'seus prazos e eventos' : 'prazos e eventos'}</span></div>
-        <div class="dash-scroll">${dashLinhaTempo(escopo, eventos)}</div>
-    </div>`;
-    const cardInsights = `<div class="dash-card dash-c ga-in anim-item" style="animation-delay:.18s">
-        <div class="dash-ct">${meu ? 'Para você' : 'Insights'}</div>
-        <div class="dash-scroll"><div class="dash-ins">${insights.slice(0, 4).map(dashRenderInsight).join('')}</div></div>
-    </div>`;
+            : '<div class="dash-vazio">Nenhuma etapa com prazo para montar o gráfico.</div>'}`),
+        pj: () => card(.14, `<div class="dash-ct">Progresso por projeto</div>
+            <div class="dash-scroll">${porProj.length ? dashLinhasProj(porProj) : vazio}</div>`),
+        rs: () => card(.16, `<div class="dash-ct">Carga por responsável</div>
+            <div class="dash-scroll">${porResp.length ? dashLinhasResp(porResp) : vazio}</div>`),
+        in: () => card(.18, `<div class="dash-ct">${meu ? 'Para você' : 'Insights'}</div>
+        <div class="dash-scroll"><div class="dash-ins">${insights.slice(0, 4).map(dashRenderInsight).join('')}</div></div>`),
+        px: () => card(.2, `<div class="dash-ct">Próximos 14 dias<span class="dash-cs">${meu ? 'seus prazos e eventos' : 'prazos e eventos'}</span></div>
+        <div class="dash-scroll">${dashLinhaTempo(escopo, eventos)}</div>`),
+        fo: () => card(.08, `<div class="dash-ct">Meu foco<span class="dash-cs">${m.abertas.length} em aberto · por prazo</span></div>
+            <div class="dash-scroll">${dashFoco(meuFoco)}</div>`),
+        mp: () => card(.14, `<div class="dash-ct">Meus projetos<span class="dash-cs">progresso do projeto · etapas suas em aberto</span></div>
+            <div class="dash-scroll">${meusProj.length ? dashLinhasMeusProj(meusProj) : '<div class="dash-vazio">Você ainda não está em nenhum projeto.</div>'}</div>`),
+        fx: () => dashFluxoCard(fluxo, animar)
+    };
+    const titulos = {
+        'k-total': kpis[0].l, 'k-taxa': kpis[1].l, 'k-and': kpis[2].l, 'k-venc': kpis[3].l, 'k-prox': kpis[4].l,
+        st: 'Status das etapas', ln: meu ? 'Meu ritmo no tempo' : 'Prazos no tempo', pj: 'Progresso por projeto', rs: 'Carga por responsável',
+        in: meu ? 'Para você' : 'Insights', px: 'Próximos 14 dias', fo: 'Meu foco', mp: 'Meus projetos', fx: 'Ordem de execução'
+    };
+    const lay = dashLayout(meu), ordem = lay.map(x => x.id);
+    const edit = dashEditando;
+    const grade = lay.filter(x => !x.oculto).map(x => dashWidgetHtml(x, ordem.indexOf(x.id), render[x.id](), titulos[x.id], edit)).join('');
+    const ocultos = lay.filter(x => x.oculto);
+    const barra = edit
+        ? `<div class="dash-edit-bar"><b>Configurando o dashboard</b><span>Arraste o indicador para mover · puxe ◢ para redimensionar · 👁 oculta · ⚙ abre as opções do gráfico</span>${ocultos.length ? `<span class="dash-tray">Ocultos: ${ocultos.map(o => `<button type="button" class="dash-chip" onclick="dashMostrar('${o.id}')">＋ ${escH(titulos[o.id])}</button>`).join('')}</span>` : ''}</div>`
+        : '';
 
-    const corpoWs = `
-        <div class="dash-card dash-c ga-st anim-item" style="animation-delay:.08s">
-            <div class="dash-ct">Status das etapas${dashSeletorCategoria(cats, 'dash-cat-sel')}</div>
-            ${m.total ? `<div class="dash-donut-wrap">
-                ${dashDonut([
-                    { nome: 'Concluídas', v: m.concluidas, cor: DASH_COR_STATUS.concluido },
-                    { nome: 'Em andamento', v: m.andamento, cor: DASH_COR_STATUS.andamento },
-                    { nome: 'Não iniciadas', v: m.naoIniciado, cor: DASH_COR_STATUS.naoIniciado }
-                ], m.taxa + '%', 'concluído')}
-                <div class="dash-leg">
-                    ${dashLegendaStatus('concluidas', 'Concluídas', 'Concluído', DASH_COR_STATUS.concluido, escopo)}
-                    ${dashLegendaStatus('andamento', 'Em andamento', 'Em andamento', DASH_COR_STATUS.andamento, escopo)}
-                    ${dashLegendaStatus('nao-iniciadas', 'Não iniciadas', 'Não iniciado', DASH_COR_STATUS.naoIniciado, escopo)}
-                </div></div>` : vazio}
-        </div>
-        ${cardLinha}
-        <div class="dash-card dash-c ga-pj anim-item" style="animation-delay:.14s">
-            <div class="dash-ct">Progresso por projeto</div>
-            <div class="dash-scroll">${porProj.length ? dashLinhasProj(porProj) : vazio}</div>
-        </div>
-        <div class="dash-card dash-c ga-rs anim-item" style="animation-delay:.16s">
-            <div class="dash-ct">Carga por responsável</div>
-            <div class="dash-scroll">${porResp.length ? dashLinhasResp(porResp) : vazio}</div>
-        </div>
-        ${cardInsights}
-        ${cardProx}`;
-
-    const meuFoco = todas.filter(e => e.responsavel_id === currentUser.id);
-    const corpoMeu = `
-        <div class="dash-card dash-c ga-fo anim-item" style="animation-delay:.08s">
-            <div class="dash-ct">Meu foco<span class="dash-cs">${m.abertas.length} em aberto · por prazo</span></div>
-            <div class="dash-scroll">${dashFoco(meuFoco)}</div>
-        </div>
-        ${cardLinha}
-        <div class="dash-card dash-c ga-mp anim-item" style="animation-delay:.14s">
-            <div class="dash-ct">Meus projetos<span class="dash-cs">progresso do projeto · etapas suas em aberto</span></div>
-            <div class="dash-scroll">${meusProj.length ? dashLinhasMeusProj(meusProj) : '<div class="dash-vazio">Você ainda não está em nenhum projeto.</div>'}</div>
-        </div>
-        ${cardInsights}
-        ${cardProx}`;
-
-    c.innerHTML = `<div class="dash-wrap">
-        <div class="dash-head anim-item">
+    c.innerHTML = `<div class="dash-wrap${edit ? ' dash-edit' : ''}">
+        <div class="dash-head${A}">
             <div>
                 <div class="home-greeting">${saudacao}, ${escH(currentUser.nome.split(' ')[0])}! 👋</div>
                 <div class="home-sub">${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })} · ${escH(currentWorkspace.nome)}</div>
@@ -815,21 +1409,18 @@ function dashRender() {
                     <button class="btn btn-s btn-sm ${meu ? 'active' : ''}" onclick="dashTrocarEscopo('meu')">Meu trabalho</button>
                     <button class="btn btn-s btn-sm ${meu ? '' : 'active'}" onclick="dashTrocarEscopo('workspace')">Workspace</button>
                 </div>
+                <button class="btn btn-s btn-sm dash-cfg-btn${edit ? ' active' : ''}" onclick="dashConfigurar()" title="Mostrar, ocultar, mover e redimensionar os indicadores">${edit ? '✓ Concluir' : '⚙ Configurar'}</button>
+                ${edit ? '<button class="btn btn-s btn-sm" onclick="dashRestaurar()" title="Voltar ao layout padrão">↺ Padrão</button>' : ''}
             </div>
         </div>
         ${avisoHtml}
-        <div class="dash-kpis">
-            ${kpis.map((k, i) => `
-            <div class="dash-kpi anim-item" style="--c:${k.cor};animation-delay:${i * 0.05}s" onclick="switchTab('${k.alvo}')">
-                <div class="dash-kpi-ic">${k.ic}</div>
-                <div><div class="dash-kpi-v"><span class="dash-num" data-v="${k.v}" data-s="${k.s || ''}">${k.v}${k.s || ''}</span></div>
-                <div class="dash-kpi-l">${k.l}</div><div class="dash-kpi-s">${k.sub}</div></div>
-            </div>`).join('')}
-        </div>
-        <div class="dash-body ${meu ? 'me' : 'ws'}">${meu ? corpoMeu : corpoWs}</div>
+        ${barra}
+        <div class="dash-grid2">${grade}</div>
     </div>`;
+    dashAjustarU();
     dashAnimar(c);
     dashMontarLinha(c, serie);
+    dashMontarFluxo(c, fluxo);
 }
 
 async function carregarHome() {

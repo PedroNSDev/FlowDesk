@@ -12,7 +12,7 @@
     let mapas = [], atual = null, sel = null, editing = false, saveT = null, semTabela = false;
     let grupo = new Set(), espaco = false, modoMao = false;
     let alvoProjeto = null, colProj = false;
-    let pn = { aberto: false, foco: null, aba: 'det', projAnx: null };
+    let pn = { aberto: false, foco: null, aba: 'det', projAnx: null, resp: null, anx: null };
     let pnSel = new Set(), arrP = null, snapBase = null, emAcao = null, restaurando = false, commitAgendado = false;
     const pilha = { des: [], ref: [] };
     let dragAtivo = false, Rult = null, modoMarcar = false, descEdit = null;
@@ -250,6 +250,46 @@
         .fl-sbt{position:absolute;left:0;right:0;border-radius:4px;background:rgba(15,23,42,.38);cursor:grab}
         .fl-sbt:hover{background:rgba(15,23,42,.58)}
         .fl-mode{position:absolute;right:82px;top:8px;max-width:84px;font:700 .64rem var(--font);color:var(--c);background:var(--surface);border:1px solid var(--c);border-radius:999px;padding:1px 3px;cursor:pointer}
+        .fl-hd .fl-t{font-size:.96rem}
+        .fl-hd .fl-tg{font-size:.9rem}
+        .fl-hd .fl-d{margin-top:4px}
+        .fl-n.fl-n-b .fl-bh{font-size:.96rem}
+        .fl-nh{font-size:.96rem}
+        .fl-panel .fp-kv b{align-self:start;padding-top:5px}
+        .fl-panel .fp-pri{max-width:150px}
+        .fl-panel .fp-rcell{min-width:0}
+        .fl-panel .fp-resp{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:3px 5px;border:1px dashed transparent;border-radius:10px;cursor:pointer}
+        .fl-panel .fp-resp:hover,.fl-panel .fp-resp.on{border-color:var(--acc);background:var(--acc-lt)}
+        .fl-panel .fp-rc{display:inline-flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:1px 4px 1px 2px;font:600 .74rem var(--font)}
+        .fl-panel .fp-rc .av{width:20px;height:20px;border:none;font-size:.56rem}
+        .fl-panel .fp-rx{border:none;background:none;color:var(--muted);cursor:pointer;font-size:.9rem;line-height:1;padding:0 2px}
+        .fl-panel .fp-rx:hover{color:#e11d48}
+        .fl-panel .fp-radd{width:20px;height:20px;border-radius:50%;border:1px dashed #94a3b8;color:#64748b;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem}
+        .fl-panel .fp-sem{color:var(--muted);font-size:.78rem}
+        .fl-panel .fp-rl{margin-top:6px;max-height:190px;overflow:auto;border:1px solid var(--border);border-radius:10px;background:#fff;padding:3px}
+        .fl-panel .fp-rm{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:7px;cursor:pointer;font-size:.8rem}
+        .fl-panel .fp-rm:hover{background:var(--acc-lt)}
+        .fl-panel .fp-rm.on{font-weight:700}
+        .fl-panel .fp-rm .av{width:22px;height:22px;border:none;font-size:.58rem}
+        .fl-panel .fp-rm .n{flex:1;min-width:0}
+        .fl-panel .fp-rm i{font-style:normal;color:var(--acc);font-weight:700;width:14px;text-align:center}
+        .fl-panel .fp-prz{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+        .fl-panel .fp-prazo{max-width:150px}
+        .fl-panel .fp-x{border:none;background:none;color:var(--muted);cursor:pointer;font-size:.9rem;line-height:1;padding:0 2px}
+        .fl-panel .fp-x:hover{color:#e11d48}
+        .fl-panel .fp-acell{min-width:0}
+        .fl-panel .fp-ax{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:3px 5px;border:1px dashed transparent;border-radius:10px;cursor:pointer}
+        .fl-panel .fp-ax:hover,.fl-panel .fp-ax.on{border-color:var(--acc);background:var(--acc-lt)}
+        .fl-panel .fp-ac{display:inline-flex;align-items:center;gap:5px;max-width:100%;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:1px 4px 1px 7px;font:600 .74rem var(--font)}
+        .fl-panel .fp-ac>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
+        .fl-panel .fp-am{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:7px;cursor:pointer;font-size:.8rem}
+        .fl-panel .fp-am:hover{background:var(--acc-lt)}
+        .fl-panel .fp-am.on{font-weight:700}
+        .fl-panel .fp-am .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .fl-panel .fp-am small{color:var(--muted);font-size:.68rem;flex:none}
+        .fl-panel .fp-am i{font-style:normal;color:var(--acc);font-weight:700;width:14px;text-align:center;flex:none}
+        .fl-panel .fp-up{display:flex;align-items:center;justify-content:center;gap:6px;margin:4px;padding:6px;border:1px dashed #94a3b8;border-radius:8px;cursor:pointer;font:600 .76rem var(--font);color:#475569}
+        .fl-panel .fp-up:hover{border-color:var(--acc);color:var(--acc)}
         .fl-add{position:absolute;right:10px;top:9px;border:1px solid var(--c);background:var(--surface);color:var(--c);border-radius:20px;padding:1px 9px;font:700 .68rem var(--font);cursor:pointer}
         .fl-add:hover{background:var(--c);color:#fff}
         .fl-hd .fl-row{padding-right:152px}
@@ -356,11 +396,22 @@
             ev.dataTransfer.setData('text/fd-arquivo', r.dataset.arq); ev.dataTransfer.effectAllowed = 'copy';
         });
         pan.addEventListener('change', ev => {
+            const prz = ev.target.closest('.fp-prazo'); if (prz) return setPrazo(+prz.dataset.eid, prz.value || null);
+            const upf = ev.target.closest('.fp-upf'); if (upf) return enviarParaObj(upf);
+            const pr = ev.target.closest('.fp-pri'); if (pr) return setPrioridade(+pr.dataset.eid, +pr.value);
             const ck = ev.target.closest('.fp-ck'), all = ev.target.closest('.fp-all');
             if (ck) marcaP([+ck.dataset.eid], ck.checked); else if (all) marcaP(all.dataset.ids.split(',').map(Number), all.checked);
         });
         pan.addEventListener('click', ev => {
             const t = ev.target, d = t.closest('.fp-ds');
+            const rx = t.closest('.fp-rx'); if (rx) { ev.stopPropagation(); return alternaResp(+rx.dataset.eid, +rx.dataset.rm, false); }
+            const rm = t.closest('.fp-rm'); if (rm) return alternaResp(+rm.dataset.eid, +rm.dataset.uid);
+            const rc = t.closest('.fp-resp'); if (rc) { pn.resp = pn.resp === +rc.dataset.eid ? null : +rc.dataset.eid; pn.anx = null; return desenhaPainel(); }
+            const axx = t.closest('.fp-axx'); if (axx) { ev.stopPropagation(); return alternaAnexo(axx.dataset.k, +axx.dataset.oid, +axx.dataset.aid, false); }
+            const przx = t.closest('.fp-przx'); if (przx) return setPrazo(+przx.dataset.eid, null);
+            const am = t.closest('.fp-am'); if (am) return alternaAnexo(am.dataset.k, +am.dataset.oid, +am.dataset.aid);
+            const ac = t.closest('.fp-ac'); if (ac) { if (typeof abrirAnexo === 'function') abrirAnexo(+ac.dataset.aid); return; }
+            const ax = t.closest('.fp-ax'); if (ax) { pn.anx = pn.anx === ax.dataset.key ? null : ax.dataset.key; pn.resp = null; return desenhaPainel(); }
             if (d) { if (d.contentEditable !== 'true') editarDescPainel(d); return; }
             if (t.closest('.fp-ck, .fp-grip, .fp-st, .fp-all, select, input')) return;
             const v = t.closest('.fp-back'); if (v) { const [k, id] = v.dataset.voltar.split(':'); return foco(k, +id); }
@@ -377,6 +428,9 @@
             try { ev.dataTransfer.setDragImage(row, 12, 12); } catch (e) { }
             arrP = ids; ids.forEach(i => pan.querySelector(`.fp-e[data-eid="${i}"]`)?.classList.add('fp-arr'));
         });
+        pan.addEventListener('click', ev => {
+            if ((pn.resp != null || pn.anx != null) && !ev.target.closest('.fp-resp, .fp-ax, .fp-rl')) { pn.resp = null; pn.anx = null; setTimeout(() => { if (!editing) desenhaPainel(); }, 0); }
+        }, true);
         pan.addEventListener('dragend', () => { arrP = null; limpaDrop(); pan.querySelectorAll('.fp-arr').forEach(r => r.classList.remove('fp-arr')); });
         pan.addEventListener('dragover', ev => {
             if (!arrP) return;
@@ -476,7 +530,7 @@
         render(); applyView(); desenhaPainel();
         if (primeira) ajustar();
         baseSnap();
-        carregarArqsMapa();
+        carregarArqsMapa().then(sincVinculosArq).catch(() => { });
     }
     async function trocar(id) { if (saveT) await flush(); await carregar(+id); }
     async function recarregar() { if (saveT) await flush(); await abrir(); }
@@ -786,7 +840,7 @@
         g.style.cssText = `left:${x1}px;top:${y1}px;width:${x2 - x1}px;height:${y2 - y1}px`;
     }
     function normalizar() {
-    const fixos = []; let mudou = false;
+        const fixos = []; let mudou = false;
         topos().sort((a, b) => (recem.has(a.id) - recem.has(b.id)) || a.y - b.y || a.x - b.x).forEach(n => {
             for (let it = 0; it < 80; it++) {
                 const a = caixa(n), o = fixos.find(f => sobrepoe(a, caixa(f)));
@@ -992,18 +1046,17 @@
             const o = R.S.get(f.id); if (!o) return '<div class="fp-vazio">Atividade não encontrada (foi excluída?).</div>';
             const { s, p } = o, et = s.etapas || [], cols = nomesDe((s.sessao_usuarios || []).map(x => x.usuario_id));
             return `<div class="fp-crumb"><a onclick="Flow.foco('p',${p.id})">📁 ${escH(p.nome)}</a></div><div class="fp-t">🗂 ${escH(s.nome)}</div>${s.descricao ? `<div class="fp-d">${escH(s.descricao)}</div>` : ''}${barraP(et.filter(e => e.status === 'Concluído').length, et.length)}
-                <div class="fp-kv"><b>Colaboradores</b><span>${cols.length ? escH(cols.join(', ')) : '—'}</span></div>
+                <div class="fp-kv"><b>Colaboradores</b><span>${cols.length ? escH(cols.join(', ')) : '—'}</span><b>Anexos</b>${anxCel(s, 's', p.id)}</div>
                 <div class="fp-acts">${ed ? btnP('✏️ Editar', `editarSessao(${s.id},${p.id})`) + btnP('+ Etapa', `abrirModalEtapa(${p.id},${s.id})`) : ''}${mapa('s', s.id)}${btnP('↗ Projetos', `Flow.abrirNoProjetos('s',${s.id})`)}</div>
-                ${sec('Anexos', typeof anxChips === 'function' ? anxChips(s, 8, 's') : '')}${sec('Condições', typeof condChips === 'function' ? condChips('sessao', s, 8) : '')}${secE('Etapas', et.slice().sort(ordCmp), false)}`;
+                ${sec('Condições', typeof condChips === 'function' ? condChips('sessao', s, 8) : '')}${secE('Etapas', et.slice().sort(ordCmp), false)}`;
         }
         const o = R.E.get(f.id); if (!o) return '<div class="fp-vazio">Etapa não encontrada (foi excluída?).</div>';
         const { e, s, p } = o, resp = nomesDe(typeof etapaRespIds === 'function' ? etapaRespIds(e) : []);
-        const prazo = e.prazo ? `<span class="badge ${prazoClass(e.prazo, e.status)}">${prazoLabel(e.prazo, e.status)}</span>` : '—';
         return `<div class="fp-crumb"><a onclick="Flow.foco('p',${p.id})">📁 ${escH(p.nome)}</a>${s ? ` › <a onclick="Flow.foco('s',${s.id})">🗂 ${escH(s.nome)}</a>` : ''}</div><div class="fp-t">${escH(e.nome)}</div><div class="fp-ds fp-big" data-eid="${e.id}" title="Clique para editar a descrição">${escH(e.descricao || '')}</div>
             <div class="fp-kv"><b>Status</b><select class="mini st" onchange="Flow.status(${e.id},this.value)">${STATUS.map(x => `<option ${e.status === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
-                <b>Prazo</b><span>${prazo}</span><b>Prioridade</b><span>${e.prioridade ?? 0}</span><b>Responsáveis</b><span>${resp.length ? escH(resp.join(', ')) : '—'}</span></div>
+                <b>Prazo</b>${prazoCel(e)}<b>Prioridade</b>${prioSel(e)}<b>Responsáveis</b>${respCel(e)}<b>Anexos</b>${anxCel(e, 'e', p.id)}</div>
             <div class="fp-acts">${ed ? btnP('✏️ Editar', `editarEtapa(${e.id})`) : ''}${mapa('e', e.id)}${btnP('↗ Projetos', `Flow.abrirNoProjetos('e',${e.id})`)}</div>
-            ${sec('Anexos', typeof anxChips === 'function' ? anxChips(e, 8, 'e') : '')}${sec('Condições', typeof condChips === 'function' ? condChips('etapa', e, 8) : '')}`;
+            ${sec('Condições', typeof condChips === 'function' ? condChips('etapa', e, 8) : '')}`;
     }
     function anexosDe(n, R) {
         if (n.t === 'a' || n.t === 'b') return [];
@@ -1038,7 +1091,7 @@
         carregandoArq.delete(pid);
         if (error) { toast('Erro ao carregar os arquivos: ' + error.message, 'error'); arqCache[pid] = []; }
         else { arqCache[pid] = (data || []).filter(anxVisivel); arqCache[pid].forEach(f => anxReg.set(f.id, f)); }
-        if (pn.aberto && pn.aba === 'anx') desenhaPainel();
+        if (pn.aberto && (pn.aba === 'anx' || pn.anx != null)) desenhaPainel();
         if (axPos) axLista();
     }
     function projAnxId() {
@@ -1091,21 +1144,21 @@
         const n = { id: uid(), t: 'a', ref: arqId, txt: f.nome, x: pg(x), y: pg(y), w: TIPO.a.w, c: 5 };
         D().nodes.push(n); recem.add(n.id); sel = { k: 'n', id: n.id }; salvar(); render();
     }
-    async function anexar(n, ids) {
+    async function anexar(n, ids, quieto) {
         const R = refs(), real = n.ref && (n.t === 's' || n.t === 'e');
         if (real) {
             if (!FD_FEAT.anx) { toast('Rode o SQL migracao_etapas_soltas_anexos.sql no Supabase para anexar arquivos a atividades e etapas.', 'warning'); return false; }
             const obj = n.t === 's' ? R.S.get(n.ref)?.s : R.E.get(n.ref)?.e; if (!obj) return false;
             const col = n.t === 's' ? 'sessao_id' : 'etapa_id';
             const novos = ids.filter(id => !(obj.anexo_vinculos || []).some(v => v.arquivo_id === id));
-            if (!novos.length) { toast('Esse arquivo já está anexado.', 'warning'); return true; }
+            if (!novos.length) { if (!quieto) toast('Esse arquivo já está anexado.', 'warning'); return true; }
             const r = await sb.from('anexo_vinculos').insert(novos.map(id => ({ arquivo_id: id, [col]: n.ref, criado_por: currentUser.id }))).select('id, arquivo_id');
             if (r.error) { toast('Erro ao anexar: ' + r.error.message, 'error'); return false; }
             obj.anexo_vinculos = (obj.anexo_vinculos || []).concat(r.data.map(v => ({ id: v.id, arquivo_id: v.arquivo_id, arquivos: anxReg.get(v.arquivo_id) })));
             refreshProjetos();
         } else n.anx = [...new Set([...(n.anx || []), ...ids])];
         salvar(); render(); if (pn.aberto) desenhaPainel();
-        toast('Arquivo anexado.');
+        if (!quieto) toast('Arquivo anexado.');
         return true;
     }
     async function soltarArquivo(ev) {
@@ -1234,6 +1287,7 @@
     }
     function foco(k, id) {
         if (!pn.foco || pn.foco.k !== k || pn.foco.id !== id) pnSel.clear();
+        pn.resp = null; pn.anx = null;
         const n = D()?.nodes.find(x => x.t === k && x.ref === id);
         sel = n ? { k: 'n', id: n.id } : null; markSel();
         pn.aberto = true; pn.foco = { k, id }; desenhaPainel(); updToolbar();
@@ -1563,6 +1617,123 @@
         const el = elOf(n.id);
         if (el) { el.classList.remove('piscando'); void el.offsetWidth; el.classList.add('piscando'); setTimeout(() => el.classList.remove('piscando'), 1700); }
     }
+    function prazoCel(e) {
+        const v = (e.prazo || '').slice(0, 10);
+        return `<div class="fp-prz"><input type="date" class="mini fp-prazo" data-eid="${e.id}" value="${escH(v)}" aria-label="Prazo">${v ? `<span class="badge ${prazoClass(e.prazo, e.status)}">${prazoLabel(e.prazo, e.status)}</span><button type="button" class="fp-x fp-przx" data-eid="${e.id}" title="Remover prazo" aria-label="Remover prazo">×</button>` : ''}</div>`;
+    }
+    function anxCel(obj, kind, pid) {
+        const key = kind + obj.id, aberto = pn.anx === key;
+        const vincs = (typeof anxVinculos === 'function' ? anxVinculos(obj) : []).filter(v => v.arquivos), tem = new Set(vincs.map(v => v.arquivo_id));
+        const chips = vincs.map(v => `<span class="fp-ac" data-aid="${v.arquivo_id}" title="Abrir ${escH(v.arquivos.nome)}"><span>${fileIcon(v.arquivos.nome)}</span><span>${escH(v.arquivos.nome)}</span><button type="button" class="fp-x fp-axx" data-k="${kind}" data-oid="${obj.id}" data-aid="${v.arquivo_id}" title="Desanexar" aria-label="Desanexar ${escH(v.arquivos.nome)}">×</button></span>`).join('');
+        let lista = '';
+        if (aberto) {
+            const arqs = arqCache[pid];
+            const itens = arqs ? (arqs.length ? arqs.map(f => `<div class="fp-am${tem.has(f.id) ? ' on' : ''}" data-k="${kind}" data-oid="${obj.id}" data-aid="${f.id}"><span>${fileIcon(f.nome)}</span><span class="n">${escH(f.nome)}</span><small>${fmtBytes(f.tamanho)}</small><i>${tem.has(f.id) ? '✓' : ''}</i></div>`).join('') : '<div class="fp-vazio">Este projeto ainda não tem arquivos.</div>') : '<div class="fp-vazio">Carregando…</div>';
+            lista = `<div class="fp-rl">${itens}<label class="fp-up">⬆ Enviar novo<input type="file" multiple hidden class="fp-upf" data-k="${kind}" data-oid="${obj.id}" data-pid="${pid}"></label></div>`;
+            if (!arqs) carregarArqs(pid);
+        }
+        return `<div class="fp-acell"><div class="fp-ax${aberto ? ' on' : ''}" data-key="${key}" data-pid="${pid}" title="Clique para anexar ou desanexar arquivos">${chips || '<span class="fp-sem">— nenhum</span>'}<span class="fp-radd">＋</span></div>${lista}</div>`;
+    }
+    async function setPrazo(eId, v) {
+        if (!currentUserCanEdit) { toast('Você não tem permissão para editar itens do projeto.', 'warning'); return desenhaPainel(); }
+        await comAcao('prazo', () => alteraCampo('etapas', eId, 'prazo', v || null));
+        refreshProjetos(); atualizar();
+    }
+    async function vincula(kind, oid, arqId, on) {
+        const obj = achaObj(kind === 'e' ? 'etapas' : 'sessoes', oid); if (!obj) return false;
+        const col = kind === 'e' ? 'etapa_id' : 'sessao_id', tem = (obj.anexo_vinculos || []).find(v => v.arquivo_id === arqId);
+        if (on === !!tem) return true;
+        if (on) {
+            const r = await sb.from('anexo_vinculos').insert({ arquivo_id: arqId, [col]: oid, criado_por: currentUser.id }).select('id, arquivo_id').single();
+            if (r.error) { toast('Erro ao anexar: ' + r.error.message, 'error'); return false; }
+            obj.anexo_vinculos = (obj.anexo_vinculos || []).concat([{ id: r.data.id, arquivo_id: r.data.arquivo_id, arquivos: anxReg.get(r.data.arquivo_id) }]);
+        } else {
+            const r = await sb.from('anexo_vinculos').delete().eq('id', tem.id);
+            if (r.error) { toast('Erro ao desanexar: ' + r.error.message, 'error'); return false; }
+            obj.anexo_vinculos = obj.anexo_vinculos.filter(v => v.id !== tem.id);
+        }
+        return true;
+    }
+    async function alternaAnexo(kind, oid, arqId, forcar) {
+        const obj = achaObj(kind === 'e' ? 'etapas' : 'sessoes', oid); if (!obj) return;
+        if (!currentUserCanEdit) return toast('Você não tem permissão para editar itens do projeto.', 'warning');
+        if (!FD_FEAT.anx) return toast('Rode o SQL migracao_etapas_soltas_anexos.sql no Supabase para anexar arquivos a atividades e etapas.', 'warning');
+        const tem = (obj.anexo_vinculos || []).some(v => v.arquivo_id === arqId), quer = forcar === undefined ? !tem : forcar;
+        if (quer === tem) return;
+        await comAcao(quer ? 'anexar arquivo' : 'desanexar arquivo', async () => {
+            if (!(await vincula(kind, oid, arqId, quer)) || !emAcao) return;
+            emAcao.push({ desfazer: async () => { await vincula(kind, oid, arqId, !quer); refreshProjetos(); }, refazer: async () => { await vincula(kind, oid, arqId, quer); refreshProjetos(); } });
+        });
+        refreshProjetos(); atualizar();
+    }
+    async function enviarParaObj(input) {
+        const kind = input.dataset.k, oid = +input.dataset.oid, pid = +input.dataset.pid, files = [...(input.files || [])];
+        if (!files.length || !currentUserCanEdit) return;
+        const ids = await enviarArquivos(files, pid); input.value = '';
+        if (!ids.length) return;
+        await comAcao('anexar arquivos', async () => {
+            for (const id of ids) {
+                if (!(await vincula(kind, oid, id, true)) || !emAcao) continue;
+                emAcao.push({ desfazer: async () => { await vincula(kind, oid, id, false); refreshProjetos(); }, refazer: async () => { await vincula(kind, oid, id, true); refreshProjetos(); } });
+            }
+        });
+        refreshProjetos(); atualizar();
+    }
+    async function sincVinculosArq() {
+        const d = D(); if (!d || !currentUserCanEdit || !FD_FEAT.anx) return;
+        const R = refs(), por = new Map();
+        d.edges.forEach(e => {
+            const a = nodeById(e.a), b = nodeById(e.b); if (!a || !b) return;
+            const arq = a.t === 'a' ? a : b.t === 'a' ? b : null, alvo = arq === a ? b : a;
+            if (!arq || !arq.ref || !alvo.ref || (alvo.t !== 's' && alvo.t !== 'e') || !anxVisivel(anxReg.get(arq.ref))) return;
+            const obj = alvo.t === 's' ? R.S.get(alvo.ref)?.s : R.E.get(alvo.ref)?.e; if (!obj) return;
+            if ((obj.anexo_vinculos || []).some(v => v.arquivo_id === arq.ref)) return;
+            if (!por.has(alvo)) por.set(alvo, new Set());
+            por.get(alvo).add(arq.ref);
+        });
+        let total = 0;
+        for (const [alvo, ids] of por) if (await anexar(alvo, [...ids], true)) total += ids.size;
+        if (total) toast(`${total} anexo(s) sincronizado(s) com os vínculos do mapa.`);
+    }
+    const PRIO_ROT = ['0 - Baixa', '1', '2', '3', '4 - Alta'];
+    const prioSel = e => `<select class="mini st fp-pri" data-eid="${e.id}" aria-label="Prioridade">${[0, 1, 2, 3, 4].map(v => `<option value="${v}" ${(e.prioridade ?? 0) === v ? 'selected' : ''}>${PRIO_ROT[v]}</option>`).join('')}</select>`;
+    const membrosWs = () => (typeof wsMembers !== 'undefined' ? wsMembers : []);
+    function respCel(e) {
+        const ids = typeof etapaRespIds === 'function' ? etapaRespIds(e) : [], aberto = pn.resp === e.id;
+        const us = ids.map(id => membrosWs().find(u => u.id === id)).filter(Boolean);
+        const chips = us.map(u => `<span class="fp-rc">${avatar(u)}<span>${escH(u.nome)}</span><button type="button" class="fp-rx" data-rm="${u.id}" data-eid="${e.id}" title="Remover" aria-label="Remover ${escH(u.nome)}">×</button></span>`).join('');
+        const lista = aberto ? `<div class="fp-rl">${membrosWs().map(u => `<div class="fp-rm${ids.includes(u.id) ? ' on' : ''}" data-uid="${u.id}" data-eid="${e.id}">${avatar(u)}<span class="n">${escH(u.nome)}</span><i>${ids.includes(u.id) ? '✓' : ''}</i></div>`).join('') || '<div class="fp-vazio">Nenhum membro.</div>'}</div>` : '';
+        return `<div class="fp-rcell"><div class="fp-resp${aberto ? ' on' : ''}" data-eid="${e.id}" title="Clique para escolher os responsáveis">${chips || '<span class="fp-sem">— ninguém</span>'}<span class="fp-radd">＋</span></div>${lista}</div>`;
+    }
+    async function setPrioridade(eId, v) {
+        if (!currentUserCanEdit) { toast('Você não tem permissão para editar itens do projeto.', 'warning'); return desenhaPainel(); }
+        await comAcao('prioridade', () => alteraCampo('etapas', eId, 'prioridade', v));
+        refreshProjetos(); atualizar();
+    }
+    async function alteraResp(eId, ids) {
+        const e = achaObj('etapas', eId); if (!e) return false;
+        const antes = etapaRespIds(e);
+        const grava = async lista => {
+            const o = achaObj('etapas', eId); if (!o) return false;
+            const r1 = await sb.from('etapas').update({ responsavel_id: lista[0] || null }).eq('id', eId);
+            if (r1.error) { toast('Erro: ' + r1.error.message, 'error'); return false; }
+            const r2 = await salvarResponsaveis(eId, lista);
+            if (r2 && r2.error) { toast('Responsáveis não salvos: ' + r2.error.message, 'error'); return false; }
+            if (typeof aplicarRespLocal === 'function') aplicarRespLocal(o, lista); else { o.responsavel_id = lista[0] || null; o.etapa_responsaveis = lista.map(usuario_id => ({ usuario_id })); }
+            return true;
+        };
+        if (!(await grava(ids))) return false;
+        if (emAcao) emAcao.push({ desfazer: async () => { await grava(antes); refreshProjetos(); }, refazer: async () => { await grava(ids); refreshProjetos(); } });
+        return true;
+    }
+    async function alternaResp(eId, uid, forcar) {
+        const e = achaObj('etapas', eId); if (!e) return;
+        if (!currentUserCanEdit) return toast('Você não tem permissão para editar itens do projeto.', 'warning');
+        const atual = etapaRespIds(e), tem = atual.includes(uid), quer = forcar === undefined ? !tem : forcar;
+        if (quer === tem) return;
+        await comAcao('responsáveis', () => alteraResp(eId, quer ? [...atual, uid] : atual.filter(x => x !== uid)));
+        refreshProjetos(); atualizar();
+    }
     function editarReal() {
         const n = selNode(), f = n && n.ref && n.t !== 'a' ? { k: n.t, id: n.ref } : pn.foco;
         if (!f) return toast('Selecione um item do mapa que venha de um projeto.', 'warning');
@@ -1860,7 +2031,7 @@
         if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'a') { ev.preventDefault(); setSelIds(D().nodes.filter(n => !oculto(n)).map(n => n.id)); }
         else if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); remover(); }
         else if (ev.key === 'Tab' && selNode()) { ev.preventDefault(); filho(); }
-        else if (ev.key === 'Escape') { sel = null; markSel(); if (pnSel.size) { pnSel.clear(); desenhaPainel(); } if (busca.q) limpaBusca(); }
+        else if (ev.key === 'Escape') { sel = null; markSel(); if (pnSel.size) { pnSel.clear(); desenhaPainel(); } if (pn.resp != null || pn.anx != null) { pn.resp = null; pn.anx = null; desenhaPainel(); } if (busca.q) limpaBusca(); }
     });
     document.addEventListener('keyup', ev => { if (ev.code === 'Space' && espaco) { espaco = false; atualizaMao(); } });
     window.addEventListener('blur', () => { if (espaco) { espaco = false; atualizaMao(); } });
